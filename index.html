@@ -37,11 +37,13 @@ nav b{font-family:Graduate,serif;font-weight:400;font-size:18px;margin-right:aut
 nav .scroll{display:flex;gap:2px}
 nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
 nav a:hover{background:rgba(255,255,255,.12)}
+.dd{position:relative;display:inline-flex}.dd .car{display:none;margin-left:4px;font-size:12px}.dd .menu{display:none}
+@media(hover:hover) and (min-width:1100px){nav .scroll{overflow:visible}.dd .car{display:inline}.dd .menu{position:absolute;top:100%;left:0;flex-direction:column;min-width:190px;padding:6px;background:var(--turf2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:6}.dd .menu a{white-space:nowrap}.dd:hover .menu,.dd:focus-within .menu{display:flex}}
 </style>
 <nav aria-label="Sections">
   <b id="navName">KYS League</b>
   <div class="scroll">
-    <a href="#this-week">This Week</a><a href="#champions">Champions</a><a href="#awards">Awards</a><a href="#bracket">Bracket</a><a href="#standings">Standings</a><a href="#draft">Draft</a><a href="#punishments">Punishments</a><a href="#stats">Stats</a><a href="#lineupiq">Lineup IQ</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a href="#news">News</a>
+    <a href="#this-week">This Week</a><a href="#champions">Champions</a><a href="#awards">Awards</a><a href="#bracket">Bracket</a><a href="#standings">Standings</a><a href="#draft">Draft</a><a href="#punishments">Punishments</a><span class="dd"><a href="#stats" aria-haspopup="true">Stats<span class="car" aria-hidden="true">▾</span></a><span class="menu"><a href="#stats">All-time stats</a><a href="#lineupiq">Lineup IQ</a></span></span><a href="#trades">Trades</a><a href="#rules">Rules</a><a href="#news">News</a>
   </div>
 </nav>
 
@@ -284,19 +286,8 @@ nav a:hover{background:rgba(255,255,255,.12)}
 #h2h td.self{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 9px)}
 #h2h td.none{color:var(--mute)}
 </style>
-<section class="band" id="stats">
-  <div class="wrap">
-    <h2>All-time stats</h2>
-    <p class="lede">Since the league began in 2026, sorted by points for. Tap any manager for their full profile. Boom and bust weeks mean scoring 1+ standard deviation above or below the league that week; a blowout is a win by 35+; a Mickey Mouse win is a win while scoring 7.5+ points below that week's league average. League totals: 323 moves and 18 trades.</p>
-    <table class="stack"><thead><tr><th>Manager</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">Avg</th><th class="num">Std dev</th><th class="num">Boom</th><th class="num">Bust</th><th class="num">Blowout W</th><th class="num">Mickey Mouse W</th><th class="num">Moves</th><th class="num">Trades</th></tr></thead><tbody id="statBody"></tbody></table>
-    <h3 class="h2hh">Head-to-head grid</h3>
-    <p class="lede">Each row's record against each column. Green is a winning record, pink a losing one.</p>
-    <div class="scroll"><table id="h2h"></table></div>
-  </div>
-</section>
-
 <style>
-#lineupiq{background:light-dark(#f6f2fd,#130e1f)}
+
 .iqhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .iqhead h2{margin:0}
 .qbtn{width:44px;height:44px;border-radius:50%;border:2px solid light-dark(#6001d2,#b48cff);background:var(--card);color:light-dark(#6001d2,#b48cff);font-weight:800;font-size:20px;cursor:pointer;flex:none}
@@ -325,9 +316,28 @@ nav a:hover{background:rgba(255,255,255,.12)}
 @media(max-width:600px){#iqBoard td,#stats table.stack td{padding:3px 0 3px 8.6em;text-align:start;border:0}#iqBoard td::before,#stats table.stack td::before{margin-inline-start:-8.6em}#iqBoard tr{border-bottom:1px solid var(--line)}#iqBoard td.num,#stats table.stack td.num{text-align:start}#iqBoard td::before,#stats table.stack td::before{text-align:start}}
 #iqGrid td.ms{text-decoration:underline wavy;text-underline-offset:4px}
 </style>
-<section class="band" id="lineupiq">
+<style>
+.stabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.stabs button{min-height:44px;padding:8px 20px;border-radius:999px;border:2px solid light-dark(#6001d2,#b48cff);background:transparent;color:var(--ink);font-weight:800;font-size:16px;cursor:pointer}
+.stabs button[aria-selected=true]{background:light-dark(#6001d2,#b48cff);color:light-dark(#fff,#1b1030)}
+.tabh{font-size:clamp(24px,3.2vw,32px);margin:0}
+</style>
+<section class="band" id="stats">
   <div class="wrap">
-    <div class="iqhead"><h2>Lineup IQ</h2><button class="qbtn" id="iqq" aria-expanded="false" aria-controls="iqx" aria-label="How Lineup IQ works">?</button></div>
+    <h2>Stats</h2>
+    <div class="stabs" role="tablist" aria-label="Stats">
+      <button role="tab" id="tabAll" aria-controls="statsAll" aria-selected="true">All-time stats</button>
+      <button role="tab" id="tabIQ" aria-controls="lineupiq" aria-selected="false">Lineup IQ</button>
+    </div>
+    <div role="tabpanel" id="statsAll" aria-labelledby="tabAll">
+    <p class="lede">Since the league began in 2026, sorted by points for. Tap any manager for their full profile, with averages, consistency, boom and bust weeks and more. League totals: 323 moves and 18 trades.</p>
+    <table class="stack"><thead><tr><th>Manager</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">Moves</th><th class="num">Trades</th></tr></thead><tbody id="statBody"></tbody></table>
+    <h3 class="h2hh">Head-to-head grid</h3>
+    <p class="lede">Each row's record against each column. Green is a winning record, pink a losing one.</p>
+    <div class="scroll"><table id="h2h"></table></div>
+    </div>
+    <div role="tabpanel" id="lineupiq" aria-labelledby="tabIQ" hidden>
+    <div class="iqhead"><h3 class="tabh">Lineup IQ</h3><button class="qbtn" id="iqq" aria-expanded="false" aria-controls="iqx" aria-label="How Lineup IQ works">?</button></div>
     <p class="lede">How well each manager set their lineup, graded 0 to 100 every week from their actual roster and that week's NFL news. Season score is the average of all 13 weeks.</p>
     <div class="iqx" id="iqx" hidden>
       <h3>How Lineup IQ works</h3>
@@ -344,8 +354,10 @@ nav a:hover{background:rgba(255,255,255,.12)}
     <h3 class="h2hh">Every week's grade</h3>
     <p class="lede">Green is 90 or better, pink is below 70. A boxed grade is a Coulda Won loss; a wavy underline means an empty slot or a starter who was already ruled out.</p>
     <div class="scroll"><table id="iqGrid"></table></div>
+    </div>
   </div>
 </section>
+
 
 <style>
 #trades{background:var(--bg)}
@@ -1107,13 +1119,17 @@ function render(n){
   chart('cs',s=>scoreChart(s,n));chart('cd',s=>diffChart(s,n));chart('cr',s=>rankChart(s,n));chart('ci',s=>iqChart(s,n));
 }
 const wk=$('wkpage');
+function statsTab(iq){$('tabAll').setAttribute('aria-selected',String(!iq));$('tabIQ').setAttribute('aria-selected',String(iq));$('statsAll').hidden=iq;$('lineupiq').hidden=!iq}
+$('tabAll').addEventListener('click',()=>{history.replaceState(null,'','#stats');statsTab(false)});
+$('tabIQ').addEventListener('click',()=>{history.replaceState(null,'','#lineupiq');statsTab(true)});
 function route(){
   const h=location.hash.slice(1),n=h.startsWith('m-')&&NAMES.find(x=>'m-'+slug(x)===h);
   wk.hidden=h!=='this-week';
   if(n){render(n);prof.hidden=false;document.documentElement.classList.add('plock');prof.scrollTop=0;prof.focus()}
   else{prof.hidden=true;obs.forEach(o=>o.disconnect());obs=[];
     if(h==='this-week'){$('wkback').href=back;document.documentElement.classList.add('plock');wk.scrollTop=0;wk.focus()}
-    else{document.documentElement.classList.remove('plock');if(h)back='#'+h}}
+    else{document.documentElement.classList.remove('plock');if(h)back='#'+h;
+      if(h==='stats'||h==='lineupiq'){statsTab(h==='lineupiq');$('stats').scrollIntoView()}}}
 }
 window.addEventListener('hashchange',route);route();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&(!prof.hidden||!wk.hidden))location.hash=back.slice(1)});
@@ -1128,7 +1144,7 @@ const byPF2=[...NAMES].sort((a,b)=>PROF[b].pf-PROF[a].pf);
 const best=k=>Math.max(...NAMES.map(n=>PROF[n][k]));
 const minSD=Math.min(...NAMES.map(n=>PROF[n].sd));
 $('statBody').innerHTML=byPF2.map((n,i)=>{const P=PROF[n],a=activity[n]||[];
-  return `<tr><td><strong>${L(n)}</strong></td><td class="num">${P.w}-${P.l}</td><td class="num${i===0?' lead':''}">${f2(P.pf)}</td><td class="num">${f2(P.pa)}</td><td class="num">${f2(P.avg)}</td><td class="num${P.sd===minSD?' lead':''}">${f2(P.sd)}</td><td class="num${P.boom===best('boom')?' lead':''}">${P.boom}</td><td class="num">${P.bust}</td><td class="num${P.blowW===best('blowW')?' lead':''}">${P.blowW}</td><td class="num">${P.mickey}</td><td class="num${a[0]===maxMoves?' lead':''}">${a[0]??'—'}</td><td class="num${a[1]===maxTrades?' lead':''}">${a[1]??'—'}</td></tr>`}).join('');
+  return `<tr><td><strong>${L(n)}</strong></td><td class="num">${P.w}-${P.l}</td><td class="num${i===0?' lead':''}">${f2(P.pf)}</td><td class="num">${f2(P.pa)}</td><td class="num${a[0]===maxMoves?' lead':''}">${a[0]??'—'}</td><td class="num${a[1]===maxTrades?' lead':''}">${a[1]??'—'}</td></tr>`}).join('');
 const rows=standings.map(r=>r[0]);
 $('h2h').innerHTML=`<thead><tr><th></th>${rows.map(n=>`<th title="${esc(n)}">${esc(n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(n=>`<tr><th>${L(n)}</th>${rows.map(o=>{if(o===n)return '<td class="self"></td>';const r=PROF[n].h2h[o];if(!r)return '<td class="none">–</td>';return `<td class="${r.w>r.l?'up':r.w<r.l?'dn':'ev'}" title="${esc(n)} vs ${esc(o)}: ${r.w}-${r.l}">${r.w}-${r.l}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 }
