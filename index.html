@@ -41,7 +41,7 @@ nav a:hover{background:rgba(255,255,255,.12)}
 <nav aria-label="Sections">
   <b id="navName">KYS League</b>
   <div class="scroll">
-    <a href="#champions">Champions</a><a href="#awards">Awards</a><a href="#draft">Draft</a><a href="#punishments">Punishments</a><a href="#week">Week 14</a><a href="#bracket">Bracket</a><a href="#standings">Standings</a><a href="#stats">Stats</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a href="#news">News</a>
+    <a href="#this-week">This Week</a><a href="#champions">Champions</a><a href="#awards">Awards</a><a href="#bracket">Bracket</a><a href="#standings">Standings</a><a href="#draft">Draft</a><a href="#punishments">Punishments</a><a href="#stats">Stats</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a href="#news">News</a>
   </div>
 </nav>
 
@@ -143,6 +143,58 @@ nav a:hover{background:rgba(255,255,255,.12)}
 </section>
 
 <style>
+#bracket{background:var(--turf);color:#fff}
+#bracket .lede{color:rgba(255,255,255,.8)}
+.brk{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr)) minmax(180px,.8fr);gap:40px;min-width:1000px;margin-top:24px}
+.rnd{display:flex;flex-direction:column}
+.rnd h3{font-family:Barlow,sans-serif;font-weight:800;font-size:15px;color:#e4d6ff;margin-bottom:12px;height:20px}
+.rnd h3 small{font-weight:600;opacity:.7;margin-left:6px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:space-around;height:640px}
+.pair{flex:1;display:flex;flex-direction:column;justify-content:space-around;position:relative}
+.pair::after{content:"";position:absolute;right:-21px;top:25%;bottom:25%;border-right:2px solid rgba(255,255,255,.35)}
+.mt{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);border-radius:12px;position:relative}
+.first .mt{margin:6px 0}
+.col:not(.first) .mt::before{content:"";position:absolute;left:-21px;top:50%;width:20px;border-top:2px solid rgba(255,255,255,.35)}
+.pair .mt::after{content:"";position:absolute;right:-21px;top:50%;width:20px;border-top:2px solid rgba(255,255,255,.35)}
+.tm{display:flex;gap:10px;align-items:center;padding:9px 12px;font-weight:600;font-size:15px}
+.tm+.tm{border-top:1px solid rgba(255,255,255,.12)}
+.tm .sd{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:#e4d6ff;width:18px;text-align:right;flex:none}
+.tm.tbd{color:rgba(255,255,255,.5);font-weight:400}
+.champ2{border:2px solid #fff;border-radius:16px;padding:18px;text-align:center;background:rgba(255,255,255,.08);margin:auto 0}
+.champ2 svg{width:64px;height:64px}
+.champ2 b{display:block;font-family:Graduate,serif;font-weight:400;font-size:20px;margin-top:6px}
+.champ2 span{font-size:14px;opacity:.75}
+</style>
+<section class="band" id="bracket">
+  <div class="wrap">
+    <h2>Playoff bracket</h2>
+    <p class="lede">Top 8 make it: 1 plays 8, 2 plays 7, 3 plays 6, 4 plays 5. Seeds shown are the current standings after Week 13 and lock after Week 14.</p>
+    <div class="scroll"><div class="brk" id="brk"></div></div>
+  </div>
+</section>
+
+<style>
+#standings table{width:100%;border-collapse:collapse;margin-top:20px;background:var(--card);border-radius:14px;overflow:hidden}
+#standings th,#standings td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
+#standings th{font-size:13px;color:var(--mute);font-weight:600}
+#standings td.num,#standings th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px}
+.po{display:inline-block;font-size:12px;font-weight:800;background:var(--gold);color:#1b1030;border-radius:6px;padding:1px 7px;margin-left:6px}
+.tb{background:var(--red);color:#fff}
+.st{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px}.st.cl{background:#1f9d55;color:#fff}.st.el{background:var(--red);color:#fff}
+#standings tr.cut td{padding:6px 14px;font-size:13px;font-weight:800;color:light-dark(#6001d2,#b48cff);border-bottom:3px solid light-dark(#6001d2,#b48cff);background:transparent}
+#standings tr.cut td::before{display:none}
+@media(max-width:600px){#standings tr.cut td{padding-inline-start:0}}
+</style>
+<section class="band" id="standings">
+  <div class="wrap">
+    <h2>2026 standings</h2>
+    <p class="lede" id="stNote"></p>
+    <table class="stack"><thead><tr><th>Rank</th><th>Manager</th><th class="num">Record</th><th class="num">Points for</th></tr></thead><tbody id="stBody"></tbody></table>
+  </div>
+</section>
+
+<style>
 .dtools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
 .dtools label{font-weight:600}
 .dtools select{min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -158,6 +210,7 @@ nav a:hover{background:rgba(255,255,255,.12)}
 .pk .tr{font-size:12px;font-weight:800;margin-top:3px;color:#7a0f2e}
 .RB{background:#7fd3a0}.WR{background:#8ec5ff}.QB{background:#ffb3a7}.TE{background:#ffd56b}.K{background:#d9d6e6}.DEF{background:#c7b3ff}
 </style>
+<style>#draft{background:light-dark(#f6f2fd,#130e1f)}</style>
 <section class="band" id="draft">
   <div class="wrap">
     <h2>2026 draft board</h2>
@@ -211,88 +264,6 @@ nav a:hover{background:rgba(255,255,255,.12)}
     <p class="lede">Finish last and you pick your poison from this list. Anyone in the league can pitch a new one in the group chat.</p>
     <div class="menu" id="menu"></div>
     <p class="rule0"><b>The 0-14 rule:</b> go winless and you owe two punishments.</p>
-  </div>
-</section>
-
-<style>
-#week{background:var(--bg)}
-.mus{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px}
-.mu{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
-.mu.hot{border:2px solid light-dark(#6001d2,#7e3fe0)}
-.sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
-.side strong{display:block;font-size:17px;line-height:1.2}.side small{color:var(--mute);font-size:13px;white-space:nowrap}
-.side.r{text-align:right}
-.vsb{font-family:Graduate,serif;font-size:14px;color:light-dark(#6001d2,#b48cff)}
-.mu h3{font-family:Barlow,sans-serif;font-weight:800;font-size:19px;line-height:1.25}
-.mu p{margin:0;font-size:15px;color:var(--mute)}
-.net{background:light-dark(#f4efff,#221a35);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
-.net b{display:block;font-size:12px;color:light-dark(#4b00a6,#c9b0ff);margin-bottom:2px}
-.pj{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.pj b{color:var(--ink)}
-.al{border-left:4px solid var(--red);padding:4px 0 4px 10px;font-size:14px}.al b{display:block;font-size:12px;color:var(--red)}
-.mu.proj{grid-column:1/-1;background:light-dark(#6001d2,#2a1252);color:#fff;border:0}.mu.proj p{color:rgba(255,255,255,.85)}.mu.proj .tag{background:#fff;color:#4b00a6}
-.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}.pr div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:14px}.pr b{display:block;font-size:16px}.pr .out b{color:#ffb0c4}.brh{margin:6px 0 0!important}
-.mu.last{border:2px solid var(--red);grid-column:1/-1}
-.mu.last .tag{background:var(--red);color:#fff}
-.lp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.lp strong{display:block;font-size:17px}.lp small{color:var(--mute);font-size:13px}
-.mu .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;background:light-dark(#efe7ff,#2c2240);color:light-dark(#4b00a6,#d9c6ff)}
-</style>
-<section class="band" id="week">
-  <div class="wrap">
-    <h2>Week 14: Win and you're in</h2>
-    <p class="lede">Last week of the regular season. Four managers are locked in, six are chasing the other four spots, and ties are broken by points for, so every decimal counts. Margins are as of Week 13; projections and lineups as of Tuesday morning.</p>
-    <div class="mus" id="mus"></div>
-  </div>
-</section>
-
-<style>
-#bracket{background:var(--turf2);color:#fff}
-#bracket .lede{color:rgba(255,255,255,.8)}
-.brk{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr)) minmax(180px,.8fr);gap:40px;min-width:1000px;margin-top:24px}
-.rnd{display:flex;flex-direction:column}
-.rnd h3{font-family:Barlow,sans-serif;font-weight:800;font-size:15px;color:#e4d6ff;margin-bottom:12px;height:20px}
-.rnd h3 small{font-weight:600;opacity:.7;margin-left:6px}
-.col{flex:1;display:flex;flex-direction:column;justify-content:space-around;height:520px}
-.pair{flex:1;display:flex;flex-direction:column;justify-content:space-around;position:relative}
-.pair::after{content:"";position:absolute;right:-21px;top:25%;bottom:25%;border-right:2px solid rgba(255,255,255,.35)}
-.mt{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);border-radius:12px;overflow:hidden;position:relative}
-.col:not(.first) .mt::before{content:"";position:absolute;left:-21px;top:50%;width:20px;border-top:2px solid rgba(255,255,255,.35)}
-.pair .mt::after{content:"";position:absolute;right:-21px;top:50%;width:20px;border-top:2px solid rgba(255,255,255,.35)}
-.tm{display:flex;gap:10px;align-items:center;padding:9px 12px;font-weight:600;font-size:15px}
-.tm+.tm{border-top:1px solid rgba(255,255,255,.12)}
-.tm .sd{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:#e4d6ff;width:18px;text-align:right;flex:none}
-.tm.tbd{color:rgba(255,255,255,.5);font-weight:400}
-.champ2{border:2px solid #fff;border-radius:16px;padding:18px;text-align:center;background:rgba(255,255,255,.08);margin:auto 0}
-.champ2 svg{width:64px;height:64px}
-.champ2 b{display:block;font-family:Graduate,serif;font-weight:400;font-size:20px;margin-top:6px}
-.champ2 span{font-size:14px;opacity:.75}
-</style>
-<section class="band" id="bracket">
-  <div class="wrap">
-    <h2>Playoff bracket</h2>
-    <p class="lede">Top 8 make it: 1 plays 8, 2 plays 7, 3 plays 6, 4 plays 5. Seeds shown are the current standings after Week 13 and lock after Week 14.</p>
-    <div class="scroll"><div class="brk" id="brk"></div></div>
-  </div>
-</section>
-
-<style>
-#standings table{width:100%;border-collapse:collapse;margin-top:20px;background:var(--card);border-radius:14px;overflow:hidden}
-#standings th,#standings td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
-#standings th{font-size:13px;color:var(--mute);font-weight:600}
-#standings td.num,#standings th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rk{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px}
-.po{display:inline-block;font-size:12px;font-weight:800;background:var(--gold);color:#1b1030;border-radius:6px;padding:1px 7px;margin-left:6px}
-.tb{background:var(--red);color:#fff}
-.st{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px}.st.cl{background:#1f9d55;color:#fff}.st.el{background:var(--red);color:#fff}
-#standings tr.cut td{padding:6px 14px;font-size:13px;font-weight:800;color:light-dark(#6001d2,#b48cff);border-bottom:3px solid light-dark(#6001d2,#b48cff);background:transparent}
-#standings tr.cut td::before{display:none}
-@media(max-width:600px){#standings tr.cut td{padding-inline-start:0}}
-</style>
-<section class="band" id="standings">
-  <div class="wrap">
-    <h2>2026 standings</h2>
-    <p class="lede" id="stNote"></p>
-    <table class="stack"><thead><tr><th>Rank</th><th>Manager</th><th class="num">Record</th><th class="num">Points for</th></tr></thead><tbody id="stBody"></tbody></table>
   </div>
 </section>
 
@@ -424,7 +395,7 @@ html.plock,html.plock body{overflow:hidden}
 .tile b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
 .tile small{color:var(--mute);font-size:13px}
 .ph{font-size:clamp(22px,3vw,28px);margin:38px 0 6px}
-.pl{color:var(--mute);font-size:14px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.plg{color:var(--mute);font-size:14px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
 .k{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .km{background:var(--pp)}.kmean{background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)}.kband{height:10px;background:var(--band)}
 .prof .fig{position:relative;min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:14px}
@@ -452,6 +423,39 @@ html.plock,html.plock body{overflow:hidden}
 .tgM{background:#ffd56b;color:#3a2a00}
 
 </style>
+<div id="wkpage" class="prof" hidden tabindex="-1" role="dialog" aria-label="This week">
+<div class="phead"><div class="pin"><a class="pback" id="wkback" href="#standings">← Back to the league</a><div class="ptitle"><h1>This Week</h1></div><p class="psub">Matchup previews, playoff math and the last-place race</p></div></div>
+<style>
+#week{background:var(--bg)}
+.mus{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px}
+.mu{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.mu.hot{border:2px solid light-dark(#6001d2,#7e3fe0)}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.side strong{display:block;font-size:17px;line-height:1.2}.side small{color:var(--mute);font-size:13px;white-space:nowrap}
+.side.r{text-align:right}
+.vsb{font-family:Graduate,serif;font-size:14px;color:light-dark(#6001d2,#b48cff)}
+.mu h3{font-family:Barlow,sans-serif;font-weight:800;font-size:19px;line-height:1.25}
+.mu p{margin:0;font-size:15px;color:var(--mute)}
+.net{background:light-dark(#f4efff,#221a35);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.net b{display:block;font-size:12px;color:light-dark(#4b00a6,#c9b0ff);margin-bottom:2px}
+.pj{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.pj b{color:var(--ink)}
+.al{border-left:4px solid var(--red);padding:4px 0 4px 10px;font-size:14px}.al b{display:block;font-size:12px;color:var(--red)}
+.mu.proj{grid-column:1/-1;background:light-dark(#6001d2,#2a1252);color:#fff;border:0}.mu.proj p{color:rgba(255,255,255,.85)}.mu.proj .tag{background:#fff;color:#4b00a6}
+.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}.pr div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:14px}.pr b{display:block;font-size:16px}.pr .out b{color:#ffb0c4}.brh{margin:6px 0 0!important}
+.mu.last{border:2px solid var(--red);grid-column:1/-1}
+.mu.last .tag{background:var(--red);color:#fff}
+.lp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lp strong{display:block;font-size:17px}.lp small{color:var(--mute);font-size:13px}
+.mu .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;background:light-dark(#efe7ff,#2c2240);color:light-dark(#4b00a6,#d9c6ff)}
+</style>
+<section class="band" id="week">
+  <div class="wrap">
+    <h2>Week 14: Win and you're in</h2>
+    <p class="lede">Last week of the regular season. Four managers are locked in, six are chasing the other four spots, and ties are broken by points for, so every decimal counts. Margins are as of Week 13; projections and lineups as of Tuesday morning.</p>
+    <div class="mus" id="mus"></div>
+  </div>
+</section>
+</div>
 <div id="prof" class="prof" hidden tabindex="-1" role="dialog" aria-label="Manager profile"><div id="pbody"></div></div>
 <footer>Est. 2026 · <span id="footName">KYS League</span> · All trash talk is final</footer>
 
@@ -1015,13 +1019,13 @@ function render(n){
     <div class="ast"><b>The Asterisk<sup>*</sup></b><p>${esc(ASTERISK[n]||'')}</p></div>
     <div class="tiles">${tiles.map(t=>`<div class="tile"><span>${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>
     <h2 class="ph">Boom or bust, week by week</h2>
-    <p class="pl"><i class="k km"></i>${esc(n.split(' ')[0])} <i class="k kmean"></i>League average <i class="k kband"></i>Normal range (±1 SD) · filled dot = win, hollow = loss</p>
+    <p class="plg"><i class="k km"></i>${esc(n.split(' ')[0])} <i class="k kmean"></i>League average <i class="k kband"></i>Normal range (±1 SD) · filled dot = win, hollow = loss</p>
     <div class="fig"><svg id="cs"></svg></div>
     <h2 class="ph">Points above or below the league average</h2>
-    <p class="pl">How far each week's score landed from that week's league average.</p>
+    <p class="plg">How far each week's score landed from that week's league average.</p>
     <div class="fig short"><svg id="cd"></svg></div>
     <h2 class="ph">Standings, week by week</h2>
-    <p class="pl">Place after each week, by record with points for as the tiebreaker.</p>
+    <p class="plg">Place after each week, by record with points for as the tiebreaker.</p>
     <div class="fig short"><svg id="cr"></svg></div>
     <h2 class="ph">Head to head</h2>
     <table class="stack ptab"><thead><tr><th>Opponent</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th>Weeks</th></tr></thead><tbody>
@@ -1033,13 +1037,17 @@ function render(n){
   $('pjump').addEventListener('change',e=>{location.hash='m-'+e.target.value});
   chart('cs',s=>scoreChart(s,n));chart('cd',s=>diffChart(s,n));chart('cr',s=>rankChart(s,n));
 }
+const wk=$('wkpage');
 function route(){
   const h=location.hash.slice(1),n=h.startsWith('m-')&&NAMES.find(x=>'m-'+slug(x)===h);
+  wk.hidden=h!=='this-week';
   if(n){render(n);prof.hidden=false;document.documentElement.classList.add('plock');prof.scrollTop=0;prof.focus()}
-  else{prof.hidden=true;document.documentElement.classList.remove('plock');obs.forEach(o=>o.disconnect());obs=[];if(h)back='#'+h}
+  else{prof.hidden=true;obs.forEach(o=>o.disconnect());obs=[];
+    if(h==='this-week'){$('wkback').href=back;document.documentElement.classList.add('plock');wk.scrollTop=0;wk.focus()}
+    else{document.documentElement.classList.remove('plock');if(h)back='#'+h}}
 }
 window.addEventListener('hashchange',route);route();
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!prof.hidden)location.hash=back.slice(1)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&(!prof.hidden||!wk.hidden))location.hash=back.slice(1)});
 
 // League stats table and head-to-head grid
 const byPF2=[...NAMES].sort((a,b)=>PROF[b].pf-PROF[a].pf);
