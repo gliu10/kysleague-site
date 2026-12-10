@@ -316,7 +316,7 @@ nav a:hover{background:rgba(255,255,255,.12)}
 <section class="band" id="stats">
   <div class="wrap">
     <h2>All-time stats</h2>
-    <p class="lede">Since the league began in 2026, sorted by points for. Tap any manager for their full profile. Boom and bust weeks mean scoring 1+ standard deviation above or below the league that week; a blowout is a win by 35+; a Mickey Mouse win is winning with a bust week. League totals: 323 moves and 18 trades.</p>
+    <p class="lede">Since the league began in 2026, sorted by points for. Tap any manager for their full profile. Boom and bust weeks mean scoring 1+ standard deviation above or below the league that week; a blowout is a win by 35+; a Mickey Mouse win is a win while scoring 7.5+ points below that week's league average. League totals: 323 moves and 18 trades.</p>
     <table class="stack"><thead><tr><th>Manager</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">Avg</th><th class="num">Std dev</th><th class="num">Boom</th><th class="num">Bust</th><th class="num">Blowout W</th><th class="num">Mickey Mouse W</th><th class="num">Moves</th><th class="num">Trades</th></tr></thead><tbody id="statBody"></tbody></table>
     <h3 class="h2hh">Head-to-head grid</h3>
     <p class="lede">Each row's record against each column. Green is a winning record, pink a losing one.</p>
@@ -782,6 +782,7 @@ const L=n=>`<a class="ml" href="#m-${slug(n)}">${esc(n)}</a>`;
 const NAMES=[...new Set(GAMES.flatMap(g=>[g[1],g[3]]))];
 const WEEKS=Math.max(...GAMES.map(g=>g[0]));
 const BLOWOUT=35;
+const MICKEY=7.5; // win while scoring this many points (or more) below the week's league average
 const LOG={};NAMES.forEach(n=>LOG[n]={});
 GAMES.forEach(([w,a,sa,b,sb])=>{LOG[a][w]={s:sa,o:b,os:sb};LOG[b][w]={s:sb,o:a,os:sa}});
 const WK={};
@@ -797,7 +798,7 @@ NAMES.forEach(n=>{
   for(let w=1;w<=WEEKS;w++){const x=LOG[n][w];if(!x)continue;
     const won=x.s>x.os,m=x.s-x.os,z=(x.s-WK[w].mean)/WK[w].sd;
     g.push({w,s:x.s,o:x.o,os:x.os,won,margin:m,z,diff:x.s-WK[w].mean,
-      blowW:won&&m>=BLOWOUT,blowL:!won&&-m>=BLOWOUT,mickey:won&&x.s<WK[w].mean-WK[w].sd,boom:z>1,bust:z<-1});}
+      blowW:won&&m>=BLOWOUT,blowL:!won&&-m>=BLOWOUT,mickey:won&&x.s<=WK[w].mean-MICKEY,boom:z>1,bust:z<-1});}
   const s=g.map(x=>x.s),avg=s.reduce((p,c)=>p+c,0)/s.length;
   const sd=Math.sqrt(s.reduce((p,c)=>p+(c-avg)**2,0)/s.length);
   const hi=g.reduce((a,b)=>b.s>a.s?b:a),lo=g.reduce((a,b)=>b.s<a.s?b:a);
@@ -815,14 +816,14 @@ for(let w=1;w<=WEEKS;w++){
 const ASTERISK={
  "Max Potter":"Dead last after Week 1. First place by Week 4, and he hasn't let go of the top spot since Week 10, riding a six-game win streak along the way.",
  "Lleyton Okada Lorenzo":"A league-high four blowout wins of 35-plus. He's also on the wrong end of the closest game of the season, losing to Gerald by 0.52 in Week 8.",
- "Rey Avila":"Owns the only Mickey Mouse win of the season: 80.50 points in Week 6, and it still beat Lleyton. He's 9th in scoring average, 9-4 anyway, and spent six weeks in first place on two total moves.",
- "Gerald Liu":"Zero bust weeks all season. His worst score, 105.46, is the highest floor in the league. He dodged a Mickey Mouse win in Week 1 by eight hundredths of a point.",
+ "Rey Avila":"Faced the softest schedule in the league: opponents averaged just 105.51 points against him, the lowest of anyone. He's 9th in scoring average, 9-4 anyway, and spent six weeks in first place on two total moves.",
+ "Gerald Liu":"Zero bust weeks all season. His worst score, 105.46, is the highest floor in the league, and he leads everyone in points for.",
  "Noah Potter":"Posted his season low, 80.70, in Week 8. Two weeks later he dropped 167.68, the third-highest score of the year.",
  "Neemah Shahidi":"Went from 8th to 2nd in three weeks with a four-game win streak, then lost by 59.28 to Dilbar in Week 13.",
  "Ali Abukishk":"Sat in 10th place from Week 5 through Week 9 before a five-game win streak pulled him up to 7th. Also owns the season's second-highest score, 175.60, in the biggest win of the year: by 93.48 over Montana.",
  "Dilbar Dhaliwal":"Has never lost by 35 or more, one of only two managers who can say that. His Week 3 loss to Lleyton came down to 1.32 points.",
  "Sebastian Lantero":"The most unpredictable manager in the league: the highest standard deviation at 32.54. Five boom weeks, tied for the most, plus a 66.02 that's the third-lowest score of the year.",
- "Montana Wells":"Beat the league average just two weeks all season, and one of them was the 185.06 bomb in Week 4: the highest score of the year by almost 10 points.",
+ "Montana Wells":"Beat the league average just two weeks all season, and one of them was the 185.06 bomb in Week 4: the highest score of the year by almost 10 points. He also leads the league with four Mickey Mouse wins.",
  "Kameron Relvas":"Hasn't won since Week 6, a seven-game losing streak. Zero boom weeks, four bust weeks, and a 59.64 in Week 5 that lost by 93.10.",
  "Anthony Nimri":"Took 11 weeks to crack 110 points. When he finally did, it was 142.70 in Week 12, his first win of the season and still his best score by almost 30."
 };
@@ -999,7 +1000,7 @@ function render(n){
     ['Boom weeks',P.boom,'1+ SD above the league that week'],
     ['Bust weeks',P.bust,'1+ SD below the league that week'],
     ['Blowout wins',P.blowW,`Won by ${BLOWOUT}+ · ${P.blowL} blowout loss${P.blowL===1?'':'es'}`],
-    ['Mickey Mouse wins',P.mickey,'Won despite a bust week']
+    ['Mickey Mouse wins',P.mickey,`Won while scoring ${MICKEY}+ below the league average`]
   ];
   const opp=Object.entries(P.h2h).sort((a,b)=>(b[1].w-b[1].l)-(a[1].w-a[1].l)||a[0].localeCompare(b[0]));
   const tag=p=>[p.blowW&&'<span class="tg tgB">Blowout</span>',p.blowL&&'<span class="tg tgN">Blown out</span>',p.mickey&&'<span class="tg tgM">Mickey Mouse</span>',p.boom&&'<span class="tg tgB">Boom</span>',p.bust&&'<span class="tg tgN">Bust</span>'].filter(Boolean).join('');
