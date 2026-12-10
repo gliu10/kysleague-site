@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KYS League Hall of Fame</title>
-<meta name="claude:search" content="A fantasy football league website with a hall of fame, champions plaque, yearly awards like Manager of the Year, Waiver Wire of the Year and Worst Draft, a round-by-round draft board, a punishment video wall and last-place punishment menu, weekly matchup previews with projections, a playoff bracket, a trade tracker, all-time stats, a playoff line, standings, links to the league rules and a league news feed. Styled like a football field at night with gold trophies and varsity lettering.">
+<meta name="claude:search" content="A fantasy football league website with a hall of fame, champions plaque, yearly awards like Manager of the Year, Waiver Wire of the Year and Worst Draft, a round-by-round draft board, a punishment video wall and last-place punishment menu, weekly matchup previews with projections, a playoff bracket, manager profile pages with boom-or-bust charts and head-to-head records, a trade tracker, all-time stats, a playoff line, standings, links to the league rules and a league news feed. Styled like a football field at night with gold trophies and varsity lettering.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow:wght@400;600;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -303,12 +303,24 @@ nav a:hover{background:rgba(255,255,255,.12)}
 #stats th{font-size:13px;color:var(--mute);font-weight:600}
 #stats .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #stats td.lead{font-weight:800;color:light-dark(#6001d2,#b48cff)}
+.h2hh{font-size:clamp(22px,3vw,28px);margin:40px 0 4px}
+#h2h{border-collapse:collapse;min-width:960px;font-size:14px;margin-top:12px}
+#h2h th,#h2h td{padding:8px 6px;text-align:center;border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+#h2h thead th{font-size:13px;color:var(--mute);font-weight:600}
+#h2h tbody th{text-align:left;font-weight:700;padding-left:10px}
+#h2h td.up{background:light-dark(#e3f5ea,#163322);color:light-dark(#1a7f45,#7fe0a8);font-weight:800}
+#h2h td.dn{background:light-dark(#ffe6ec,#3a1622);color:light-dark(#b0123c,#ff9db5);font-weight:800}
+#h2h td.self{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 9px)}
+#h2h td.none{color:var(--mute)}
 </style>
 <section class="band" id="stats">
   <div class="wrap">
     <h2>All-time stats</h2>
-    <p class="lede">Since the league began in 2026, sorted by points for. League totals: 323 moves and 18 trades. Rey has made 2 moves all season and is 9-4.</p>
-    <table class="stack"><thead><tr><th>Manager</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">Moves</th><th class="num">Trades</th></tr></thead><tbody id="statBody"></tbody></table>
+    <p class="lede">Since the league began in 2026, sorted by points for. Tap any manager for their full profile. Boom and bust weeks mean scoring 1+ standard deviation above or below the league that week; a blowout is a win by 35+; a Mickey Mouse win is winning with a bust week. League totals: 323 moves and 18 trades.</p>
+    <table class="stack"><thead><tr><th>Manager</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">Avg</th><th class="num">Std dev</th><th class="num">Boom</th><th class="num">Bust</th><th class="num">Blowout W</th><th class="num">Mickey Mouse W</th><th class="num">Moves</th><th class="num">Trades</th></tr></thead><tbody id="statBody"></tbody></table>
+    <h3 class="h2hh">Head-to-head grid</h3>
+    <p class="lede">Each row's record against each column. Green is a winning record, pink a losing one.</p>
+    <div class="scroll"><table id="h2h"></table></div>
   </div>
 </section>
 
@@ -386,6 +398,61 @@ footer{background:var(--turf2);color:rgba(255,255,255,.8);text-align:center;padd
     <div class="feed" id="feed"></div>
   </div>
 </section>
+<style>
+:root{--pp:light-dark(#6001d2,#b48cff);--band:light-dark(rgba(96,1,210,.10),rgba(180,140,255,.16))}
+.ml{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px}
+.ml:hover{text-decoration-color:currentColor}
+html.plock,html.plock body{overflow:hidden}
+.prof{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--bg);color:var(--ink)}
+.prof:focus{outline:none}
+.pin{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+.phead{background:var(--turf);color:#fff;padding:12px 0 26px}
+.pback{color:#fff;font-weight:700;text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
+.ptitle{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:4px}
+.ptitle h1{font-size:clamp(30px,5vw,48px)}
+.prole{background:#fff;color:#4b00a6;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px}
+.psub{margin:8px 0 14px;opacity:.85}
+.pjump{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600}
+.pjump select{min-height:44px;font-size:16px;border-radius:10px;padding:6px 10px;border:0;background:#fff;color:#1b1030}
+.pmain{padding-top:24px;padding-bottom:64px}
+.ast{background:light-dark(#f4efff,#221a35);border-left:6px solid var(--red);border-radius:14px;padding:16px 20px;margin-bottom:20px}
+.ast b{font-family:Graduate,serif;font-weight:400;font-size:18px;color:light-dark(#4b00a6,#d9c6ff)}
+.ast p{margin:6px 0 0;font-size:17px;max-width:70ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tile span{font-size:13px;color:var(--mute);font-weight:600;display:block}
+.tile b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile small{color:var(--mute);font-size:13px}
+.ph{font-size:clamp(22px,3vw,28px);margin:38px 0 6px}
+.pl{color:var(--mute);font-size:14px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.k{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.km{background:var(--pp)}.kmean{background:repeating-linear-gradient(90deg,var(--mute) 0 4px,transparent 4px 7px)}.kband{height:10px;background:var(--band)}
+.prof .fig{position:relative;min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.prof .fig.short{min-height:240px}
+.prof .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.prof svg .gr{stroke:var(--line)}.prof svg .zero{stroke:var(--mute)}
+.prof svg .ax{fill:var(--mute);font-size:12px;font-family:Barlow,sans-serif}
+.prof svg .vl{fill:var(--ink);font-size:11px;font-weight:700;font-family:Barlow,sans-serif}
+.prof svg .band{fill:var(--band)}
+.prof svg .mean{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:5 4}
+.prof svg .me{fill:none;stroke:var(--pp);stroke-width:3;stroke-linejoin:round}
+.prof svg .dw{fill:var(--pp);stroke:var(--card);stroke-width:2}
+.prof svg .dl{fill:var(--card);stroke:var(--pp);stroke-width:2.5}
+.prof svg .pos{fill:var(--pp)}.prof svg .neg{fill:var(--red)}
+.prof svg .cutl{stroke:var(--red);stroke-dasharray:6 4}
+.prof svg .cutt{fill:var(--red);font-size:12px;font-weight:700;font-family:Barlow,sans-serif}
+.ptab{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+.ptab th,.ptab td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}
+.ptab th{font-size:13px;color:var(--mute);font-weight:600}
+.ptab .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prof .up{color:light-dark(#1a7f45,#5fd394)}.prof .dn{color:var(--red)}
+.tg{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin:1px 4px 1px 0}
+.tgB{background:light-dark(#efe7ff,#2c2240);color:light-dark(#4b00a6,#d9c6ff)}
+.tgN{background:light-dark(#ffe3ea,#3a1622);color:light-dark(#b0123c,#ff9db5)}
+.tgM{background:#ffd56b;color:#3a2a00}
+
+</style>
+<div id="prof" class="prof" hidden tabindex="-1" role="dialog" aria-label="Manager profile"><div id="pbody"></div></div>
 <footer>Est. 2026 · <span id="footName">KYS League</span> · All trash talk is final</footer>
 
 <script>
@@ -628,6 +695,138 @@ const ICONS={
   ribbon:`<svg viewBox="0 0 56 56"><circle cx="28" cy="20" r="13" ${G}/><circle cx="28" cy="20" r="8" fill="none" stroke="#7d5cc4" stroke-width="2"/><path d="M20 30 14 50l8-4 4 7 4-20M36 30l6 20-8-4-4 7" ${G}/></svg>`
 };
 const $=id=>document.getElementById(id);
+// ===== Manager profiles: game data and season math =====
+// GAMES: [week, manager A, A score, manager B, B score]. Add a week by adding its six rows.
+const GAMES=[
+[1, "Anthony Nimri", 106.92, "Dilbar Dhaliwal", 141.66],
+[1, "Gerald Liu", 106.66, "Max Potter", 98.06],
+[1, "Kameron Relvas", 121.76, "Sebastian Lantero", 142.66],
+[1, "Lleyton Okada Lorenzo", 147.36, "Neemah Shahidi", 114.46],
+[1, "Montana Wells", 111.94, "Noah Potter", 130.1],
+[1, "Rey Avila", 152.22, "Ali Abukishk", 114.2],
+[2, "Anthony Nimri", 109.06, "Max Potter", 149.98],
+[2, "Gerald Liu", 150.14, "Ali Abukishk", 155.06],
+[2, "Kameron Relvas", 104.08, "Lleyton Okada Lorenzo", 130.52],
+[2, "Montana Wells", 98.78, "Sebastian Lantero", 66.02],
+[2, "Neemah Shahidi", 120.78, "Dilbar Dhaliwal", 97.3],
+[2, "Noah Potter", 107.6, "Rey Avila", 126.22],
+[3, "Anthony Nimri", 91.72, "Ali Abukishk", 105.54],
+[3, "Gerald Liu", 138.86, "Noah Potter", 158.38],
+[3, "Kameron Relvas", 89.1, "Montana Wells", 100.74],
+[3, "Lleyton Okada Lorenzo", 112.96, "Dilbar Dhaliwal", 111.64],
+[3, "Neemah Shahidi", 134.1, "Max Potter", 140.38],
+[3, "Sebastian Lantero", 85.58, "Rey Avila", 107.56],
+[4, "Dilbar Dhaliwal", 122.9, "Max Potter", 150.42],
+[4, "Gerald Liu", 117.28, "Sebastian Lantero", 160.78],
+[4, "Kameron Relvas", 120.04, "Rey Avila", 90.56],
+[4, "Lleyton Okada Lorenzo", 108.22, "Montana Wells", 185.06],
+[4, "Neemah Shahidi", 140.3, "Ali Abukishk", 72.58],
+[4, "Noah Potter", 112.02, "Anthony Nimri", 100.48],
+[5, "Anthony Nimri", 92.26, "Sebastian Lantero", 165.54],
+[5, "Dilbar Dhaliwal", 161.7, "Ali Abukishk", 87.64],
+[5, "Gerald Liu", 152.74, "Kameron Relvas", 59.64],
+[5, "Lleyton Okada Lorenzo", 150.2, "Max Potter", 100.2],
+[5, "Montana Wells", 123.26, "Rey Avila", 150.06],
+[5, "Neemah Shahidi", 139.22, "Noah Potter", 129.94],
+[6, "Gerald Liu", 129.6, "Montana Wells", 101.34],
+[6, "Kameron Relvas", 111.16, "Anthony Nimri", 107.84],
+[6, "Lleyton Okada Lorenzo", 74.8, "Rey Avila", 80.5],
+[6, "Max Potter", 125.16, "Ali Abukishk", 107.02],
+[6, "Neemah Shahidi", 124.78, "Sebastian Lantero", 116.1],
+[6, "Noah Potter", 133.44, "Dilbar Dhaliwal", 124.32],
+[7, "Dilbar Dhaliwal", 95.6, "Sebastian Lantero", 104.32],
+[7, "Gerald Liu", 110.22, "Rey Avila", 113.34],
+[7, "Kameron Relvas", 107.52, "Neemah Shahidi", 138.0],
+[7, "Lleyton Okada Lorenzo", 121.88, "Ali Abukishk", 97.38],
+[7, "Montana Wells", 96.52, "Anthony Nimri", 90.16],
+[7, "Noah Potter", 116.6, "Max Potter", 118.02],
+[8, "Anthony Nimri", 105.32, "Rey Avila", 142.46],
+[8, "Gerald Liu", 135.28, "Lleyton Okada Lorenzo", 134.76],
+[8, "Kameron Relvas", 80.18, "Dilbar Dhaliwal", 103.1],
+[8, "Max Potter", 157.38, "Sebastian Lantero", 149.28],
+[8, "Neemah Shahidi", 82.58, "Montana Wells", 100.16],
+[8, "Noah Potter", 80.7, "Ali Abukishk", 128.6],
+[9, "Gerald Liu", 137.7, "Anthony Nimri", 83.94],
+[9, "Kameron Relvas", 117.5, "Max Potter", 135.64],
+[9, "Lleyton Okada Lorenzo", 82.36, "Noah Potter", 116.58],
+[9, "Montana Wells", 115.68, "Dilbar Dhaliwal", 121.54],
+[9, "Neemah Shahidi", 97.12, "Rey Avila", 124.84],
+[9, "Sebastian Lantero", 130.76, "Ali Abukishk", 134.1],
+[10, "Dilbar Dhaliwal", 115.48, "Rey Avila", 103.42],
+[10, "Gerald Liu", 118.06, "Neemah Shahidi", 148.66],
+[10, "Kameron Relvas", 144.78, "Ali Abukishk", 150.62],
+[10, "Lleyton Okada Lorenzo", 127.24, "Anthony Nimri", 56.7],
+[10, "Montana Wells", 82.4, "Max Potter", 131.66],
+[10, "Noah Potter", 167.68, "Sebastian Lantero", 93.14],
+[11, "Gerald Liu", 105.46, "Dilbar Dhaliwal", 79.7],
+[11, "Kameron Relvas", 120.78, "Noah Potter", 124.44],
+[11, "Lleyton Okada Lorenzo", 123.06, "Sebastian Lantero", 86.04],
+[11, "Max Potter", 93.7, "Rey Avila", 86.3],
+[11, "Montana Wells", 82.12, "Ali Abukishk", 175.6],
+[11, "Neemah Shahidi", 136.16, "Anthony Nimri", 95.16],
+[12, "Anthony Nimri", 142.7, "Dilbar Dhaliwal", 134.44],
+[12, "Gerald Liu", 123.6, "Max Potter", 90.54],
+[12, "Kameron Relvas", 131.02, "Sebastian Lantero", 155.84],
+[12, "Lleyton Okada Lorenzo", 153.54, "Neemah Shahidi", 125.16],
+[12, "Montana Wells", 127.52, "Noah Potter", 121.82],
+[12, "Rey Avila", 87.26, "Ali Abukishk", 118.24],
+[13, "Anthony Nimri", 113.18, "Max Potter", 116.24],
+[13, "Gerald Liu", 125.7, "Ali Abukishk", 100.32],
+[13, "Kameron Relvas", 67.0, "Lleyton Okada Lorenzo", 103.18],
+[13, "Montana Wells", 82.66, "Sebastian Lantero", 87.66],
+[13, "Neemah Shahidi", 84.7, "Dilbar Dhaliwal", 143.98],
+[13, "Noah Potter", 106.02, "Rey Avila", 125.82]
+];
+const slug=n=>n.split(' ')[0].toLowerCase();
+const L=n=>`<a class="ml" href="#m-${slug(n)}">${esc(n)}</a>`;
+const NAMES=[...new Set(GAMES.flatMap(g=>[g[1],g[3]]))];
+const WEEKS=Math.max(...GAMES.map(g=>g[0]));
+const BLOWOUT=35;
+const LOG={};NAMES.forEach(n=>LOG[n]={});
+GAMES.forEach(([w,a,sa,b,sb])=>{LOG[a][w]={s:sa,o:b,os:sb};LOG[b][w]={s:sb,o:a,os:sa}});
+const WK={};
+for(let w=1;w<=WEEKS;w++){
+  const v=NAMES.map(n=>LOG[n][w]?.s).filter(x=>x!=null);
+  const mean=v.reduce((p,c)=>p+c,0)/v.length;
+  const sd=Math.sqrt(v.reduce((p,c)=>p+(c-mean)**2,0)/v.length);
+  WK[w]={mean,sd};
+}
+const PROF={};
+NAMES.forEach(n=>{
+  const g=[];
+  for(let w=1;w<=WEEKS;w++){const x=LOG[n][w];if(!x)continue;
+    const won=x.s>x.os,m=x.s-x.os,z=(x.s-WK[w].mean)/WK[w].sd;
+    g.push({w,s:x.s,o:x.o,os:x.os,won,margin:m,z,diff:x.s-WK[w].mean,
+      blowW:won&&m>=BLOWOUT,blowL:!won&&-m>=BLOWOUT,mickey:won&&x.s<WK[w].mean-WK[w].sd,boom:z>1,bust:z<-1});}
+  const s=g.map(x=>x.s),avg=s.reduce((p,c)=>p+c,0)/s.length;
+  const sd=Math.sqrt(s.reduce((p,c)=>p+(c-avg)**2,0)/s.length);
+  const hi=g.reduce((a,b)=>b.s>a.s?b:a),lo=g.reduce((a,b)=>b.s<a.s?b:a);
+  const h2h={};g.forEach(x=>{const r=h2h[x.o]||(h2h[x.o]={w:0,l:0,pf:0,pa:0,wk:[]});x.won?r.w++:r.l++;r.pf+=x.s;r.pa+=x.os;r.wk.push(x.w)});
+  PROF[n]={g,avg,sd,hi,lo,h2h,w:g.filter(x=>x.won).length,l:g.filter(x=>!x.won).length,
+    pf:s.reduce((p,c)=>p+c,0),pa:g.reduce((p,c)=>p+c.os,0),
+    boom:g.filter(x=>x.boom).length,bust:g.filter(x=>x.bust).length,
+    blowW:g.filter(x=>x.blowW).length,blowL:g.filter(x=>x.blowL).length,mickey:g.filter(x=>x.mickey).length,
+    above:g.filter(x=>x.diff>0).length,rank:[]};
+});
+for(let w=1;w<=WEEKS;w++){
+  NAMES.map(n=>{const g=PROF[n].g.filter(x=>x.w<=w);return{n,wins:g.filter(x=>x.won).length,pf:g.reduce((p,c)=>p+c.s,0)}})
+    .sort((a,b)=>b.wins-a.wins||b.pf-a.pf).forEach((r,i)=>PROF[r.n].rank.push(i+1));
+}
+const ASTERISK={
+ "Max Potter":"Dead last after Week 1. First place by Week 4, and he hasn't let go of the top spot since Week 10, riding a six-game win streak along the way.",
+ "Lleyton Okada Lorenzo":"A league-high four blowout wins of 35-plus. He's also on the wrong end of the closest game of the season, losing to Gerald by 0.52 in Week 8.",
+ "Rey Avila":"Owns the only Mickey Mouse win of the season: 80.50 points in Week 6, and it still beat Lleyton. He's 9th in scoring average, 9-4 anyway, and spent six weeks in first place on two total moves.",
+ "Gerald Liu":"Zero bust weeks all season. His worst score, 105.46, is the highest floor in the league. He dodged a Mickey Mouse win in Week 1 by eight hundredths of a point.",
+ "Noah Potter":"Posted his season low, 80.70, in Week 8. Two weeks later he dropped 167.68, the third-highest score of the year.",
+ "Neemah Shahidi":"Went from 8th to 2nd in three weeks with a four-game win streak, then lost by 59.28 to Dilbar in Week 13.",
+ "Ali Abukishk":"Sat in 10th place from Week 5 through Week 9 before a five-game win streak pulled him up to 7th. Also owns the season's second-highest score, 175.60, in the biggest win of the year: by 93.48 over Montana.",
+ "Dilbar Dhaliwal":"Has never lost by 35 or more, one of only two managers who can say that. His Week 3 loss to Lleyton came down to 1.32 points.",
+ "Sebastian Lantero":"The most unpredictable manager in the league: the highest standard deviation at 32.54. Five boom weeks, tied for the most, plus a 66.02 that's the third-lowest score of the year.",
+ "Montana Wells":"Beat the league average just two weeks all season, and one of them was the 185.06 bomb in Week 4: the highest score of the year by almost 10 points.",
+ "Kameron Relvas":"Hasn't won since Week 6, a seven-game losing streak. Zero boom weeks, four bust weeks, and a 59.64 in Week 5 that lost by 93.10.",
+ "Anthony Nimri":"Took 11 weeks to crack 110 points. When he finally did, it was 142.70 in Week 12, his first win of the season and still his best score by almost 30."
+};
+
 $('navName').textContent=LEAGUE;$('footName').textContent=LEAGUE;$('title').textContent=LEAGUE+" Hall of Fame";
 
 // Plaque
@@ -650,7 +849,7 @@ renderAwards();
 
 // Draft board
 const T=order.length,rounds=Math.max(...picks.map(p=>p[0]));
-let html='<div></div>'+order.map(m=>`<div class="hd">${esc(m)}</div>`).join('');
+let html='<div></div>'+order.map(m=>`<div class="hd">${L(m)}</div>`).join('');
 for(let r=1;r<=rounds;r++){
   html+=`<div class="rd">R${r}</div>`;
   for(const m of order){
@@ -669,7 +868,7 @@ $('vids').innerHTML=punishments.map(v=>{
   const media=v.video?`<div class="vwrap"><span class="wk">${esc(v.wk)}</span><video controls playsinline preload="metadata" poster="${esc(v.poster||'')}" src="${esc(v.video)}"></video></div>`
    :`<a class="thumb" ${link} aria-label="Watch ${esc(v.title)}"><span class="wk">${esc(v.wk)}</span><span class="play"></span><h3>${esc(v.title)}</h3></a>`;
   return `<article class="vid">${media}
-  <div class="body">${v.video?`<h3 class="vt">${esc(v.title)}</h3>`:''}<div class="vs">${esc(v.a)}<em>vs</em>${esc(v.b)}</div><p class="cap" style="margin:0">${esc(v.cap)}</p>${v.quote?`<div class="quote">${esc(v.quote)}</div>`:''}<div class="bet"><b>The bet:</b> ${esc(v.bet)}</div></div></article>`}).join('')
+  <div class="body">${v.video?`<h3 class="vt">${esc(v.title)}</h3>`:''}<div class="vs">${L(v.a)}<em>vs</em>${L(v.b)}</div><p class="cap" style="margin:0">${esc(v.cap)}</p>${v.quote?`<div class="quote">${esc(v.quote)}</div>`:''}<div class="bet"><b>The bet:</b> ${esc(v.bet)}</div></div></article>`}).join('')
   +`<article class="vid next"><div class="thumb"><span class="play"></span><h3>Next victim: TBD</h3></div><div class="body"><p class="cap" style="margin:0">Someone in this league is one bad Sunday away from this wall.</p></div></article>`;
 
 // Punishment menu
@@ -692,7 +891,7 @@ const matchups=[
  {a:"Montana Wells",proj:[114.75,73.81],fav:"Montana Wells",pct:82,alert:"Kameron was on waivers too, adding Pat Bryant, so his empty spots may get filled. Whether Cam Ward, Chase Brown and Kelce see the field is the question.",b:"Kameron Relvas",tag:"Long shot",h:"Montana needs a win and the right chaos",p:"The softest matchup on the bubble against a Kameron team on a seven-game losing streak. The problem is points: Montana trails Dilbar by 145.18, Ali by 138.72 and Sebastian by 135.54.",
   net:"Cleanest path: beat Kameron, then root for Noah, Neemah and Ali to win and for Dilbar and Sebastian to lose. Then he's the only 7-7 team in the race and points don't matter."}
 ];
-const mcard=m=>{const A=rec[m.a],B=rec[m.b];return `<article class="mu${m.hot?' hot':''}"><span class="tag">${esc(m.tag)}</span><div class="sides"><div class="side"><strong>${esc(m.a)}</strong><small>${A.w}-${A.l} · #${A.seed}</small></div><span class="vsb">vs</span><div class="side r"><strong>${esc(m.b)}</strong><small>${B.w}-${B.l} · #${B.seed}</small></div></div><div class="pj">Tuesday projection ${m.proj[0].toFixed(2)} – ${m.proj[1].toFixed(2)} · <b>${esc(m.fav.split(' ')[0])} ${m.pct}%</b></div><h3>${esc(m.h)}</h3><p>${esc(m.p)}</p>${m.alert?`<div class="al"><b>Lineup watch</b>${esc(m.alert)}</div>`:''}${m.net?`<div class="net"><b>Safety net</b>${esc(m.net)}</div>`:''}</article>`};
+const mcard=m=>{const A=rec[m.a],B=rec[m.b];return `<article class="mu${m.hot?' hot':''}"><span class="tag">${esc(m.tag)}</span><div class="sides"><div class="side"><strong>${L(m.a)}</strong><small>${A.w}-${A.l} · #${A.seed}</small></div><span class="vsb">vs</span><div class="side r"><strong>${L(m.b)}</strong><small>${B.w}-${B.l} · #${B.seed}</small></div></div><div class="pj">Tuesday projection ${m.proj[0].toFixed(2)} – ${m.proj[1].toFixed(2)} · <b>${esc(m.fav.split(' ')[0])} ${m.pct}%</b></div><h3>${esc(m.h)}</h3><p>${esc(m.p)}</p>${m.alert?`<div class="al"><b>Lineup watch</b>${esc(m.alert)}</div>`:''}${m.net?`<div class="net"><b>Safety net</b>${esc(m.net)}</div>`:''}</article>`};
 $('mus').innerHTML=`<article class="mu proj"><span class="tag">Before waivers</span><h3>Tuesday's projections had Ali out. Then he went shopping.</h3><p>Before waivers cleared, Yahoo favored Noah, Neemah, Dilbar, Sebastian and Montana, plus Anthony over an Ali team with three empty spots. That would have left four teams at 7-7 fighting for the last two spots on points for:</p><div class="pr"><div><b>Dilbar · 1,668.06</b>In</div><div><b>Sebastian · 1,653.31</b>In</div><div class="out"><b>Ali · 1,627.27</b>Out</div><div class="out"><b>Montana · 1,522.93</b>Out</div></div><p>Projected season totals as of Tuesday. Ali has since filled his lineup, so his number should climb and this race is back to a coin flip.</p></article>`+matchups.map(mcard).join('')+`<article class="mu last"><span class="tag">Last place watch</span>
  <div class="lp"><div><strong>Anthony Nimri</strong><small>1-12 · plays Ali</small></div><div><strong>Kameron Relvas</strong><small>2-11 · plays Montana</small></div></div>
  <h3>Anthony might not finish last. Seriously.</h3>
@@ -705,7 +904,7 @@ const maxTrades=Math.max(...Object.values(activity).map(a=>a[1]??0));
 const pa={"Max Potter":1518.80,"Lleyton Okada Lorenzo":1380.08,"Rey Avila":1371.58,"Gerald Liu":1484.52,"Noah Potter":1537.28,"Neemah Shahidi":1546.92,"Ali Abukishk":1594.44,"Dilbar Dhaliwal":1448.62,"Sebastian Lantero":1553.92,"Montana Wells":1484.12,"Kameron Relvas":1635.88,"Anthony Nimri":1676.66};
 const maxMoves=Math.max(...Object.values(activity).map(a=>a[0]??0));
 const byPF=[...standings].sort((a,b)=>b[3]-a[3]);
-$('statBody').innerHTML=byPF.map((r,i)=>{const a=activity[r[0]]||[];return `<tr><td><strong>${esc(r[0])}</strong></td><td class="num">${r[1]}-${r[2]}</td><td class="num${i===0?' lead':''}">${r[3].toFixed(2)}</td><td class="num">${pa[r[0]]!=null?pa[r[0]].toFixed(2):'—'}</td><td class="num${a[0]===maxMoves?' lead':''}">${a[0]??'—'}</td><td class="num${a[1]===maxTrades?' lead':''}">${a[1]??'—'}</td></tr>`}).join('');
+// stats table is rendered by the profile code below
 
 // Trades: [date, manager A, A gets, manager B, B gets, note]
 const trades=[["Dec 8", "Ali Abukishk", ["Quentin Johnston", "Michael Penix Jr.", "Chuba Hubbard", "Jalen Coker"], "Kameron Relvas", ["Samaje Perine", "Travis Kelce", "Cam Ward", "Chase Brown"], "Deadline-day blockbuster"], ["Dec 5", "Max Potter", ["Trevor Lawrence", "Zach Charbonnet"], "Noah Potter", ["Brock Purdy"], "Brother vs. brother, part two. Charbonnet then dropped 26 on Anthony"], ["Nov 3", "Anthony Nimri", ["Bryce Young", "Jadarian Price"], "Montana Wells", ["Jordan Love"], ""], ["Oct 16", "Neemah Shahidi", ["DJ Moore"], "Lleyton Okada Lorenzo", ["Marvin Harrison Jr."], ""], ["Oct 6", "Ali Abukishk", ["Chase Brown", "Travis Kelce"], "Lleyton Okada Lorenzo", ["Trey McBride"], ""], ["Oct 6", "Dilbar Dhaliwal", ["Rashee Rice", "James Cook III", "Jaylen Wright", "De'Von Achane", "Lamar Jackson"], "Ali Abukishk", ["CeeDee Lamb", "Jaylen Waddle", "Dak Prescott", "Jacory Croskey-Merritt"], "Part two: a week later, the big pieces went right back"], ["Oct 3", "Noah Potter", ["Ashton Jeanty", "Mike Washington Jr."], "Ali Abukishk", ["Garrett Wilson", "Bhayshul Tuten"], ""], ["Sep 29", "Rey Avila", ["Woody Marks", "Bo Nix"], "Montana Wells", ["Travis Etienne Jr."], "One of Rey's two moves all season"], ["Sep 29", "Dilbar Dhaliwal", ["CeeDee Lamb", "Jaylen Waddle", "Jacory Croskey-Merritt", "Dak Prescott"], "Ali Abukishk", ["Ladd McConkey", "Keenan Allen", "James Cook III", "Lamar Jackson"], "Part one of the trade that happened twice"], ["Sep 29", "Anthony Nimri", ["Devaughn Vele"], "Montana Wells", ["Jayden Reed"], ""], ["Sep 29", "Dilbar Dhaliwal", ["Keenan Allen"], "Montana Wells", ["Jonathon Brooks"], ""], ["Sep 27", "Ali Abukishk", ["Rashee Rice"], "Noah Potter", ["Bhayshul Tuten"], ""], ["Sep 27", "Noah Potter", ["Jalen Hurts", "Blake Corum", "Zach Charbonnet", "Garrett Wilson"], "Anthony Nimri", ["Kenyon Sadiq", "Jaxson Dart", "Keaton Mitchell", "Omarion Hampton"], ""], ["Sep 23", "Ali Abukishk", ["Mike Washington Jr."], "Noah Potter", ["Keaton Mitchell"], ""], ["Sep 23", "Sebastian Lantero", ["Stefon Diggs"], "Gerald Liu", ["Jaylen Warren"], ""], ["Aug 16", "Lleyton Okada Lorenzo", ["RJ Harvey", "Jalen Nailor"], "Ali Abukishk", ["Bhayshul Tuten", "Jared Goff"], ""], ["Aug 14", "Noah Potter", ["Dallas Goedert", "Jordyn Tyson"], "Max Potter", ["Davante Adams", "George Kittle"], "Brother vs. brother"], ["Aug 8", "Anthony Nimri", ["Tetairoa McMillan", "Zach Charbonnet"], "Ali Abukishk", ["Ashton Jeanty"], "The pre-draft deal: Anthony's first-round pick for Ali's 3rd and 6th"]];
@@ -714,14 +913,14 @@ $('tLede').textContent=`${trades.length} trades this season, newest first. Ali h
 let tSeason='2026';
 const tSeasons=['2026'];
 $('tyears').innerHTML=tSeasons.map(y=>`<button type="button" aria-pressed="${y===tSeason}">${y}</button>`).join('');
-function renderTrades(m){$('tlist').innerHTML=trades.filter(t=>(t[6]||'2026')===tSeason).filter(t=>!m||t[1]===m||t[3]===m).map(t=>`<article class="tr1"><div class="d">${esc(t[0])}</div><div class="sw"><div><strong>${esc(t[1])} gets</strong><span>${t[2].map(esc).join(', ')}</span></div><div class="arr">⇄</div><div><strong>${esc(t[3])} gets</strong><span>${t[4].map(esc).join(', ')}</span></div></div>${t[5]?`<div class="note">${esc(t[5])}</div>`:''}</article>`).join('')}
+function renderTrades(m){$('tlist').innerHTML=trades.filter(t=>(t[6]||'2026')===tSeason).filter(t=>!m||t[1]===m||t[3]===m).map(t=>`<article class="tr1"><div class="d">${esc(t[0])}</div><div class="sw"><div><strong>${L(t[1])} gets</strong><span>${t[2].map(esc).join(', ')}</span></div><div class="arr">⇄</div><div><strong>${L(t[3])} gets</strong><span>${t[4].map(esc).join(', ')}</span></div></div>${t[5]?`<div class="note">${esc(t[5])}</div>`:''}</article>`).join('')}
 $('tmgr').innerHTML+=Object.keys(tcount).sort().map(m=>`<option>${esc(m)}</option>`).join('');
 $('tmgr').addEventListener('change',e=>renderTrades(e.target.value));renderTrades('');
 
 // Playoff bracket (1v8 and 4v5 on top, 2v7 and 3v6 below)
 {
 const sd=standings.slice(0,8).map((r,i)=>({n:r[0],s:i+1}));
-const team=t=>`<div class="tm"><span class="sd">${t.s}</span>${esc(t.n)}</div>`;
+const team=t=>`<div class="tm"><span class="sd">${t.s}</span>${L(t.n)}</div>`;
 const tbd=l=>`<div class="tm tbd"><span class="sd"></span>${esc(l)}</div>`;
 const mt=(a,b)=>`<div class="mt">${a}${b}</div>`;
 const q=[[1,8],[4,5],[2,7],[3,6]].map(([a,b])=>mt(team(sd[a-1]),team(sd[b-1])));
@@ -733,9 +932,124 @@ $('brk').innerHTML=
 }
 
 // Standings + news
-$('stBody').innerHTML=standings.map((r,i)=>(i===8?`<tr class="cut"><td colspan="4">Playoff line · top 8 make it</td></tr>`:'')+`<tr><td><span class="rk">${i+1}</span></td><td><strong>${esc(r[0])}</strong>${r[4]?`<span class="po">${esc(r[4])}</span>`:''}${r[5]?`<span class="st ${r[5]==='Clinched'?'cl':'el'}">${esc(r[5])}</span>`:''}</td><td class="num">${r[1]}-${r[2]}</td><td class="num">${r[3].toFixed(2)}</td></tr>`).join('');
+$('stBody').innerHTML=standings.map((r,i)=>(i===8?`<tr class="cut"><td colspan="4">Playoff line · top 8 make it</td></tr>`:'')+`<tr><td><span class="rk">${i+1}</span></td><td><strong>${L(r[0])}</strong>${r[4]?`<span class="po">${esc(r[4])}</span>`:''}${r[5]?`<span class="st ${r[5]==='Clinched'?'cl':'el'}">${esc(r[5])}</span>`:''}</td><td class="num">${r[1]}-${r[2]}</td><td class="num">${r[3].toFixed(2)}</td></tr>`).join('');
 $('stNote').textContent=`${standings[0][1]+standings[0][2]} games played. Ranked by record, as in Yahoo.`;
 $('feed').innerHTML=news.map(n=>`<article class="post${n.trash?' trash':''}"><div class="meta"><span>${esc(n.d)}</span><span>${esc(n.tag)}</span></div><h3>${esc(n.h)}</h3><p>${esc(n.p)}</p></article>`).join('');
+// ===== Manager profiles: rendering =====
+{
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const f2=x=>x.toFixed(2);
+const sgn=x=>(x>0?'+':'')+x.toFixed(1);
+const sdRank=n=>1+NAMES.filter(m=>PROF[m].sd<PROF[n].sd).length;
+const SV='http://www.w3.org/2000/svg';
+let obs=[];
+const prof=$('prof'),pbody=$('pbody');
+let back='#standings';
+
+function chart(id,draw){const s=$(id);const ro=new ResizeObserver(()=>draw(s));ro.observe(s);obs.push(ro)}
+function axisX(W,H,l,r,b,x,small){let o='';for(let w=1;w<=WEEKS;w++){if(small&&w%2===0&&w!==WEEKS)continue;o+=`<text x="${x(w)}" y="${H-b+18}" text-anchor="middle" class="ax">${small?'':'Wk '}${w}</text>`}return o}
+
+function scoreChart(svg,n){
+  const W=svg.clientWidth,H=svg.clientHeight,small=W<520,l=40,r=26,t=14,b=30;
+  const g=PROF[n].g;let lo=Infinity,hi=-Infinity;
+  for(let w=1;w<=WEEKS;w++){lo=Math.min(lo,WK[w].mean-WK[w].sd);hi=Math.max(hi,WK[w].mean+WK[w].sd)}
+  g.forEach(x=>{lo=Math.min(lo,x.s);hi=Math.max(hi,x.s)});
+  lo=Math.floor(lo/20)*20;hi=Math.ceil(hi/20)*20;
+  const x=w=>l+(w-1)/Math.max(1,WEEKS-1)*(W-l-r),y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
+  let o='';for(let v=lo;v<=hi;v+=20)o+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" class="gr"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" class="ax">${v}</text>`;
+  const ws=[...Array(WEEKS)].map((_,i)=>i+1);
+  o+=`<path class="band" d="M${ws.map(w=>`${x(w)},${y(WK[w].mean+WK[w].sd)}`).join('L')}L${ws.slice().reverse().map(w=>`${x(w)},${y(WK[w].mean-WK[w].sd)}`).join('L')}Z"/>`;
+  o+=`<path class="mean" d="M${ws.map(w=>`${x(w)},${y(WK[w].mean)}`).join('L')}"/>`;
+  o+=`<path class="me" d="M${g.map(p=>`${x(p.w)},${y(p.s)}`).join('L')}"/>`;
+  g.forEach(p=>o+=`<circle cx="${x(p.w)}" cy="${y(p.s)}" r="${small?4:5}" class="${p.won?'dw':'dl'}"><title>Week ${p.w}: ${f2(p.s)} vs ${esc(p.o)} ${f2(p.os)} (${p.won?'W':'L'})</title></circle>`);
+  svg.innerHTML=o+axisX(W,H,l,r,b,x,small);
+}
+function diffChart(svg,n){
+  const W=svg.clientWidth,H=svg.clientHeight,small=W<520,l=40,r=26,t=14,b=30;
+  const g=PROF[n].g,m=Math.ceil(Math.max(20,...g.map(p=>Math.abs(p.diff)))/10)*10;
+  const step=(W-l-r)/WEEKS,bw=Math.max(6,step*.62),x=w=>l+(w-.5)*step,y=v=>t+(m-v)/(2*m)*(H-t-b);
+  let o='';[-m,-m/2,0,m/2,m].forEach(v=>o+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" class="${v===0?'zero':'gr'}"/><text x="${l-6}" y="${y(v)+4}" text-anchor="end" class="ax">${v>0?'+':''}${v}</text>`);
+  g.forEach(p=>{const y0=y(0),y1=y(p.diff);o+=`<rect x="${x(p.w)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(1,Math.abs(y1-y0))}" rx="3" class="${p.diff>=0?'pos':'neg'}"><title>Week ${p.w}: ${sgn(p.diff)} vs league average (${f2(WK[p.w].mean)})</title></rect>`;
+    if(!small)o+=`<text x="${x(p.w)}" y="${p.diff>=0?y1-6:y1+14}" text-anchor="middle" class="vl">${sgn(p.diff)}</text>`});
+  let ax='';for(let w=1;w<=WEEKS;w++){if(small&&w%2===0&&w!==WEEKS)continue;ax+=`<text x="${x(w)}" y="${H-b+18}" text-anchor="middle" class="ax">${small?'':'Wk '}${w}</text>`}
+  svg.innerHTML=o+ax;
+}
+function rankChart(svg,n){
+  const W=svg.clientWidth,H=svg.clientHeight,small=W<520,l=40,r=26,t=14,b=30,N=NAMES.length;
+  const rk=PROF[n].rank,x=w=>l+(w-1)/Math.max(1,WEEKS-1)*(W-l-r),y=k=>t+(k-1)/(N-1)*(H-t-b);
+  let o='';[1,4,8,12].forEach(k=>o+=`<line x1="${l}" x2="${W-r}" y1="${y(k)}" y2="${y(k)}" class="gr"/><text x="${l-6}" y="${y(k)+4}" text-anchor="end" class="ax">${ord(k)}</text>`);
+  o+=`<line x1="${l}" x2="${W-r}" y1="${y(8.5)}" y2="${y(8.5)}" class="cutl"/><text x="${W-r}" y="${y(8.5)-6}" text-anchor="end" class="cutt">Playoff line</text>`;
+  o+=`<path class="me" d="M${rk.map((k,i)=>`${x(i+1)},${y(k)}`).join('L')}"/>`;
+  rk.forEach((k,i)=>o+=`<circle cx="${x(i+1)}" cy="${y(k)}" r="${small?4:5}" class="dw"><title>After Week ${i+1}: ${ord(k)}</title></circle>`);
+  svg.innerHTML=o+axisX(W,H,l,r,b,x,small);
+}
+
+function render(n){
+  obs.forEach(o=>o.disconnect());obs=[];
+  const P=PROF[n],st=standings.find(r=>r[0]===n),seed=standings.indexOf(st)+1;
+  const role=st&&st[4]?`<span class="prole">${esc(st[4])}</span>`:'';
+  const sr=sdRank(n);
+  const tiles=[
+    ['Record',`${P.w}-${P.l}`,`${ord(seed)} in standings`],
+    ['Points for',f2(P.pf),`${f2(P.pa)} against`],
+    ['Average',f2(P.avg),`${P.above} of ${P.g.length} weeks above league avg`],
+    ['Std. deviation',f2(P.sd),sr===1?'Most consistent in the league':sr===NAMES.length?'Most volatile in the league':`${ord(sr)} most consistent`],
+    ['Season high',f2(P.hi.s),`Week ${P.hi.w} vs ${esc(P.hi.o.split(' ')[0])}`],
+    ['Season low',f2(P.lo.s),`Week ${P.lo.w} vs ${esc(P.lo.o.split(' ')[0])}`],
+    ['Boom weeks',P.boom,'1+ SD above the league that week'],
+    ['Bust weeks',P.bust,'1+ SD below the league that week'],
+    ['Blowout wins',P.blowW,`Won by ${BLOWOUT}+ · ${P.blowL} blowout loss${P.blowL===1?'':'es'}`],
+    ['Mickey Mouse wins',P.mickey,'Won despite a bust week']
+  ];
+  const opp=Object.entries(P.h2h).sort((a,b)=>(b[1].w-b[1].l)-(a[1].w-a[1].l)||a[0].localeCompare(b[0]));
+  const tag=p=>[p.blowW&&'<span class="tg tgB">Blowout</span>',p.blowL&&'<span class="tg tgN">Blown out</span>',p.mickey&&'<span class="tg tgM">Mickey Mouse</span>',p.boom&&'<span class="tg tgB">Boom</span>',p.bust&&'<span class="tg tgN">Bust</span>'].filter(Boolean).join('');
+  pbody.innerHTML=`
+  <div class="phead"><div class="pin">
+    <a class="pback" href="${esc(back)}">← Back to the league</a>
+    <div class="ptitle"><h1>${esc(n)}</h1>${role}</div>
+    <p class="psub">${P.w}-${P.l} · ${ord(seed)} place · Through Week ${WEEKS}</p>
+    <label class="pjump">Jump to <select id="pjump">${NAMES.slice().sort().map(m=>`<option value="${slug(m)}"${m===n?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
+  </div></div>
+  <div class="pin pmain">
+    <div class="ast"><b>The Asterisk<sup>*</sup></b><p>${esc(ASTERISK[n]||'')}</p></div>
+    <div class="tiles">${tiles.map(t=>`<div class="tile"><span>${t[0]}</span><b>${t[1]}</b><small>${t[2]}</small></div>`).join('')}</div>
+    <h2 class="ph">Boom or bust, week by week</h2>
+    <p class="pl"><i class="k km"></i>${esc(n.split(' ')[0])} <i class="k kmean"></i>League average <i class="k kband"></i>Normal range (±1 SD) · filled dot = win, hollow = loss</p>
+    <div class="fig"><svg id="cs"></svg></div>
+    <h2 class="ph">Points above or below the league average</h2>
+    <p class="pl">How far each week's score landed from that week's league average.</p>
+    <div class="fig short"><svg id="cd"></svg></div>
+    <h2 class="ph">Standings, week by week</h2>
+    <p class="pl">Place after each week, by record with points for as the tiebreaker.</p>
+    <div class="fig short"><svg id="cr"></svg></div>
+    <h2 class="ph">Head to head</h2>
+    <table class="stack ptab"><thead><tr><th>Opponent</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th>Weeks</th></tr></thead><tbody>
+    ${opp.map(([o,r])=>`<tr><td>${L(o)}</td><td class="num ${r.w>r.l?'up':r.w<r.l?'dn':''}">${r.w}-${r.l}</td><td class="num">${f2(r.pf)}</td><td class="num">${f2(r.pa)}</td><td>${r.wk.join(', ')}</td></tr>`).join('')}</tbody></table>
+    <h2 class="ph">Game log</h2>
+    <table class="stack ptab"><thead><tr><th>Week</th><th>Opponent</th><th class="num">Score</th><th class="num">vs league avg</th><th>Notes</th></tr></thead><tbody>
+    ${P.g.map(p=>`<tr><td>Week ${p.w}</td><td>${p.won?'<b class="up">W</b>':'<b class="dn">L</b>'} vs ${L(p.o)}</td><td class="num">${f2(p.s)} – ${f2(p.os)}</td><td class="num ${p.diff>=0?'up':'dn'}">${sgn(p.diff)}</td><td>${tag(p)}</td></tr>`).join('')}</tbody></table>
+  </div>`;
+  $('pjump').addEventListener('change',e=>{location.hash='m-'+e.target.value});
+  chart('cs',s=>scoreChart(s,n));chart('cd',s=>diffChart(s,n));chart('cr',s=>rankChart(s,n));
+}
+function route(){
+  const h=location.hash.slice(1),n=h.startsWith('m-')&&NAMES.find(x=>'m-'+slug(x)===h);
+  if(n){render(n);prof.hidden=false;document.documentElement.classList.add('plock');prof.scrollTop=0;prof.focus()}
+  else{prof.hidden=true;document.documentElement.classList.remove('plock');obs.forEach(o=>o.disconnect());obs=[];if(h)back='#'+h}
+}
+window.addEventListener('hashchange',route);route();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!prof.hidden)location.hash=back.slice(1)});
+
+// League stats table and head-to-head grid
+const byPF2=[...NAMES].sort((a,b)=>PROF[b].pf-PROF[a].pf);
+const best=k=>Math.max(...NAMES.map(n=>PROF[n][k]));
+const minSD=Math.min(...NAMES.map(n=>PROF[n].sd));
+$('statBody').innerHTML=byPF2.map((n,i)=>{const P=PROF[n],a=activity[n]||[];
+  return `<tr><td><strong>${L(n)}</strong></td><td class="num">${P.w}-${P.l}</td><td class="num${i===0?' lead':''}">${f2(P.pf)}</td><td class="num">${f2(P.pa)}</td><td class="num">${f2(P.avg)}</td><td class="num${P.sd===minSD?' lead':''}">${f2(P.sd)}</td><td class="num${P.boom===best('boom')?' lead':''}">${P.boom}</td><td class="num">${P.bust}</td><td class="num${P.blowW===best('blowW')?' lead':''}">${P.blowW}</td><td class="num">${P.mickey}</td><td class="num${a[0]===maxMoves?' lead':''}">${a[0]??'—'}</td><td class="num${a[1]===maxTrades?' lead':''}">${a[1]??'—'}</td></tr>`}).join('');
+const rows=standings.map(r=>r[0]);
+$('h2h').innerHTML=`<thead><tr><th></th>${rows.map(n=>`<th title="${esc(n)}">${esc(n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(n=>`<tr><th>${L(n)}</th>${rows.map(o=>{if(o===n)return '<td class="self"></td>';const r=PROF[n].h2h[o];if(!r)return '<td class="none">–</td>';return `<td class="${r.w>r.l?'up':r.w<r.l?'dn':'ev'}" title="${esc(n)} vs ${esc(o)}: ${r.w}-${r.l}">${r.w}-${r.l}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+}
+
 }
 </script>
 </body>
