@@ -116,6 +116,12 @@ nav a:hover{background:rgba(255,255,255,.12)}
 <style>
 #awards{background:var(--turf2);color:#fff}
 .years{display:flex;gap:8px;margin:18px 0 24px;flex-wrap:wrap}
+.vote{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:18px;padding:16px 20px;border-radius:16px;background:#fff;color:#1b1030;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.25);transition:transform .15s}
+.vote:hover{transform:translateY(-2px)}
+.vote .live{background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px}
+.vote .vt2{font-weight:800;font-size:18px}
+.vote .dl{font-size:14px;color:#5e5470;white-space:nowrap}
+.vote .go2{margin-left:auto;font-weight:800;color:#6001d2;white-space:nowrap}
 .years button{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800}
 .years button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1030}
 .awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
@@ -130,6 +136,7 @@ nav a:hover{background:rgba(255,255,255,.12)}
 <section class="band" id="awards">
   <div class="wrap">
     <h2>Season awards</h2>
+    <a class="vote" href="https://docs.google.com/forms/d/e/1FAIpQLSd82RX-q_kTFAWZqiMOOibOszjl9qlm3QfZ1S0f5KJzDvdDNA/viewform?usp=header" target="_blank" rel="noopener"><span class="live">Voting is live</span><span class="vt2">Cast your 2026 awards ballot</span><span class="dl">Closes Wed 12/16, 11:59 PM</span><span class="go2">Vote →</span></a>
     <div class="years" id="years" role="group" aria-label="Pick a season"></div>
     <div class="awards" id="awardGrid"></div>
   </div>
