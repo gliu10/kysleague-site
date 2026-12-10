@@ -348,9 +348,9 @@ nav a:hover{background:rgba(255,255,255,.12)}
         <li><span class="w">Discipline, 15%.</span> An empty slot or a starter who was already ruled out costs 25 here and another 8 off the week's grade. If your perfect lineup would have won that week, it costs 15 more.</li>
       </ul>
       <p><span class="w">NFL news counts.</span> Every flagged lineup was checked against that week's injury reports. A starter who got hurt during the game is bad luck, so those lost points don't count against you. A late game-time decision is a defensible call. A player ruled out before kickoff is not.</p>
-      <p><span class="w">Bench Press</span> is the points you left on the bench: your perfect lineup minus your actual score. <span class="w">Coulda Won</span> is a loss where your perfect lineup beat your opponent's real score.</p>
+      <p><span class="w">Sideline Points</span> is the points you left on the bench: your perfect lineup minus your actual score. <span class="w">Coulda Won</span> is a loss where your perfect lineup beat your opponent's real score.</p>
     </div>
-    <table class="stack" id="iqBoard"><thead><tr><th class="num">#</th><th>Manager</th><th class="num">Lineup IQ</th><th class="num">Best week</th><th class="num">Worst week</th><th class="num">Bench Press</th><th class="num">Coulda Won</th><th class="num">Missed lineups</th></tr></thead><tbody id="iqBody"></tbody></table>
+    <table class="stack" id="iqBoard"><thead><tr><th class="num">#</th><th>Manager</th><th class="num">Lineup IQ</th><th class="num">Best week</th><th class="num">Worst week</th><th class="num">Sideline Points</th><th class="num">Coulda Won</th><th class="num">Missed lineups</th></tr></thead><tbody id="iqBody"></tbody></table>
     <h3 class="h2hh">Every week's grade</h3>
     <p class="lede">Green is 90 or better, pink is below 70. A boxed grade is a Coulda Won loss; a wavy underline means an empty slot or a starter who was already ruled out.</p>
     <div class="scroll"><table id="iqGrid"></table></div>
@@ -1080,7 +1080,7 @@ function render(n){
     ['Blowout wins',P.blowW,`Won by ${BLOWOUT}+ · ${P.blowL} blowout loss${P.blowL===1?'':'es'}`],
     ['Mickey Mouse wins',P.mickey,`Won while scoring ${MICKEY}+ below the league average`],
     ['Lineup IQ',IQS[n].avg.toFixed(1),`${ord(iqOrder.indexOf(n)+1)} in the league · <a href="#lineupiq">how it works</a>`],
-    ['Bench Press',IQS[n].bench.toFixed(1),`Points left on the bench · ${IQS[n].cw} Coulda Won loss${IQS[n].cw===1?'':'es'}`]
+    ['Sideline Points',IQS[n].bench.toFixed(1),`Points left on the bench · ${IQS[n].cw} Coulda Won loss${IQS[n].cw===1?'':'es'}`]
   ];
   const opp=Object.entries(P.h2h).sort((a,b)=>(b[1].w-b[1].l)-(a[1].w-a[1].l)||a[0].localeCompare(b[0]));
   const tag=p=>[p.blowW&&'<span class="tg tgB">Blowout</span>',p.blowL&&'<span class="tg tgN">Blown out</span>',p.mickey&&'<span class="tg tgM">Mickey Mouse</span>',p.boom&&'<span class="tg tgB">Boom</span>',p.bust&&'<span class="tg tgN">Bust</span>'].filter(Boolean).join('');
@@ -1106,7 +1106,7 @@ function render(n){
     <h2 class="ph">Lineup IQ, week by week</h2>
     <p class="plg">How well the lineup was set each week, 0 to 100. Pink bars are below 70. <a href="#lineupiq">How it's graded</a></p>
     <div class="fig short"><svg id="ci"></svg></div>
-    <table class="stack ptab"><thead><tr><th>Week</th><th class="num">IQ</th><th class="num">Scored</th><th class="num">Perfect</th><th class="num">Bench Press</th><th>What happened</th></tr></thead><tbody>
+    <table class="stack ptab"><thead><tr><th>Week</th><th class="num">IQ</th><th class="num">Scored</th><th class="num">Perfect</th><th class="num">Sideline Points</th><th>What happened</th></tr></thead><tbody>
     ${IQ[n].map(v=>`<tr><td>Week ${v[0]}</td><td class="num ${v[1]<70?'dn':v[1]>=90?'up':''}"><b>${v[1]}</b></td><td class="num">${f2(v[5])}</td><td class="num">${f2(v[6])}</td><td class="num">${v[7].toFixed(2)}</td><td>${v[8]?'<span class="tg tgN">Coulda Won</span> ':''}${v[9]?'<span class="tg tgN">Missed lineup</span> ':''}${esc(v[10])}</td></tr>`).join('')}</tbody></table>
     <h2 class="ph">Head to head</h2>
     <table class="stack ptab"><thead><tr><th>Opponent</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th>Weeks</th></tr></thead><tbody>
@@ -1137,7 +1137,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&(!prof.hidden||!wk.hidden))l
 // League stats table and head-to-head grid
 const IQS={};NAMES.forEach(n=>{const g=IQ[n];IQS[n]={avg:g.reduce((a,v)=>a+v[1],0)/g.length,best:g.reduce((a,v)=>v[1]>a[1]?v:a),worst:g.reduce((a,v)=>v[1]<a[1]?v:a),bench:g.reduce((a,v)=>a+v[7],0),cw:g.filter(v=>v[8]).length,miss:g.filter(v=>v[9]).length}});
 const iqOrder=[...NAMES].sort((a,b)=>IQS[b].avg-IQS[a].avg||IQS[a].bench-IQS[b].bench);
-$('iqBody').innerHTML=iqOrder.map((n,i)=>{const q=IQS[n];return `<tr><td class="num" data-l="Rank">${i+1}</td><td data-l="Manager">${L(n)}</td><td class="num iq" data-l="Lineup IQ"><b>${q.avg.toFixed(1)}</b></td><td class="num" data-l="Best week">${q.best[1]} <small>(Wk ${q.best[0]})</small></td><td class="num" data-l="Worst week">${q.worst[1]} <small>(Wk ${q.worst[0]})</small></td><td class="num" data-l="Bench Press">${q.bench.toFixed(1)}</td><td class="num" data-l="Coulda Won">${q.cw}</td><td class="num" data-l="Missed lineups">${q.miss}</td></tr>`}).join('');
+$('iqBody').innerHTML=iqOrder.map((n,i)=>{const q=IQS[n];return `<tr><td class="num" data-l="Rank">${i+1}</td><td data-l="Manager">${L(n)}</td><td class="num iq" data-l="Lineup IQ"><b>${q.avg.toFixed(1)}</b></td><td class="num" data-l="Best week">${q.best[1]} <small>(Wk ${q.best[0]})</small></td><td class="num" data-l="Worst week">${q.worst[1]} <small>(Wk ${q.worst[0]})</small></td><td class="num" data-l="Sideline Points">${q.bench.toFixed(1)}</td><td class="num" data-l="Coulda Won">${q.cw}</td><td class="num" data-l="Missed lineups">${q.miss}</td></tr>`}).join('');
 $('iqGrid').innerHTML=`<thead><tr><th>Manager</th>${IQ[NAMES[0]].map(v=>`<th>Wk ${v[0]}</th>`).join('')}<th>Season</th></tr></thead><tbody>${iqOrder.map(n=>`<tr><th>${L(n)}</th>${IQ[n].map(v=>`<td class="${v[1]>=90?'g1':v[1]<70?'g3':''}${v[8]?' cw':''}${v[9]?' ms':''}" title="Week ${v[0]}: ${v[1]}${v[10]?' · '+esc(v[10]):''}">${v[1]}</td>`).join('')}<td><b>${IQS[n].avg.toFixed(1)}</b></td></tr>`).join('')}</tbody>`;
 $('iqq').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('iqx').hidden=o});
 const byPF2=[...NAMES].sort((a,b)=>PROF[b].pf-PROF[a].pf);
