@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYS League Hall of Fame</title>
+<meta name="claude:search" content="A fantasy football league website with a hall of fame, champions plaque, yearly awards like Manager of the Year, Waiver Wire of the Year and Worst Draft, a round-by-round draft board, a punishment video wall and last-place punishment menu, weekly matchup previews with projections, a playoff bracket, a trade tracker, all-time stats, a playoff line, standings, links to the league rules and a league news feed. Styled like a football field at night with gold trophies and varsity lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow:wght@400;600;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rowdy league clubhouse, trash talk with a real trophy case
+   IDEA: a football field and a trophy case; every award is an engraved plate
+   PICTURE: gold trophy on turf with chalk yard lines, under stadium lights
+   COLOUR and TYPE: Yahoo-style purple, white, silver trophies, hot pink for shame; Graduate varsity + Barlow
+   LAYOUT: nav, hero field, plaque wall, award cards, draft board, punishments, standings, news */
+:root{color-scheme:light dark;--turf:light-dark(#6001d2,#3d0a8a);--turf2:light-dark(#4b00a6,#22074d);--bg:light-dark(#ffffff,#0e0a17);--card:light-dark(#ffffff,#1a1328);--ink:light-dark(#1b1030,#f1ecfa);--mute:light-dark(#5e5470,#a99dbf);--gold:#e4d6ff;--red:#ff3d6e;--line:light-dark(#e6e0f0,#2c2240)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Graduate,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+button,select{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sample{font-size:13px;color:var(--mute)}.lede{color:var(--mute);max-width:60ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--turf2);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:6px max(5vw,16px)}
+nav b{font-family:Graduate,serif;font-weight:400;font-size:18px;margin-right:auto;color:var(--gold)}
+nav .scroll{display:flex;gap:2px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{background:rgba(255,255,255,.12)}
+</style>
+<nav aria-label="Sections">
+  <b id="navName">KYS League</b>
+  <div class="scroll">
+    <a href="#champions">Champions</a><a href="#awards">Awards</a><a href="#draft">Draft</a><a href="#punishments">Punishments</a><a href="#week">Week 14</a><a href="#bracket">Bracket</a><a href="#standings">Standings</a><a href="#stats">Stats</a><a href="#trades">Trades</a><a href="#rules">Rules</a><a href="#news">News</a>
+  </div>
+</nav>
+
+<style>
+.hero{background:var(--turf);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,58px)}
+.hero p{font-size:17px;max-width:46ch;opacity:.92}
+.hero .sample{color:rgba(255,255,255,.75)}
+.champ{display:inline-flex;gap:14px;align-items:center;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px 18px;margin-top:10px}
+.champ .yr{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.champ small{display:block;opacity:.8;font-size:13px}.champ strong{font-size:20px}
+.hero .fig{min-height:380px}
+@keyframes shine{0%,100%{opacity:.25}50%{opacity:.7}}
+.glint{animation:shine 3.5s ease-in-out infinite}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero .fig{min-height:300px}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1 id="title">KYS League Hall of Fame</h1>
+      <p>Every champion, every steal off the wire, every draft that should never be spoken of again, and every punishment video. Engraved forever.</p>
+      <div class="champ"><span class="yr">2026</span><span><small>Inaugural season</small><strong>First champion TBD</strong></span></div>
+    </div>
+    <div class="fig" aria-hidden="true">
+      <svg viewBox="0 0 520 400" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8c8a99"/><stop offset=".45" stop-color="#ffffff"/><stop offset=".7" stop-color="#d9d6e6"/><stop offset="1" stop-color="#7a778a"/></linearGradient>
+          <radialGradient id="spot" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="520" height="400" fill="url(#spot)"/>
+        <g stroke="#fff" stroke-opacity=".35" stroke-width="3"><line x1="0" y1="330" x2="520" y2="330"/><line x1="40" y1="380" x2="480" y2="380"/><line x1="60" y1="290" x2="460" y2="290"/></g>
+        <g fill="#fff" fill-opacity=".5" font-family="Barlow Condensed" font-weight="800" font-size="26"><text x="40" y="322">20</text><text x="450" y="322">30</text></g>
+        <ellipse cx="260" cy="340" rx="120" ry="16" fill="#000" opacity=".35"/>
+        <rect x="170" y="290" width="180" height="48" rx="4" fill="#1b1030"/>
+        <rect x="170" y="290" width="180" height="8" fill="#2e1d4f"/>
+        <rect x="196" y="304" width="128" height="24" rx="3" fill="url(#g)"/>
+        <text x="260" y="321" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="13" fill="#1b1030">MANAGER OF THE YEAR</text>
+        <rect x="236" y="250" width="48" height="40" fill="url(#g)"/>
+        <rect x="226" y="242" width="68" height="10" rx="3" fill="url(#g)"/>
+        <path d="M250 242 L254 205 L266 205 L270 242Z" fill="url(#g)"/>
+        <path d="M200 90 Q200 200 260 210 Q320 200 320 90Z" fill="url(#g)"/>
+        <path d="M200 105 Q160 105 165 140 Q170 170 210 170" fill="none" stroke="url(#g)" stroke-width="12"/>
+        <path d="M320 105 Q360 105 355 140 Q350 170 310 170" fill="none" stroke="url(#g)" stroke-width="12"/>
+        <rect x="194" y="82" width="132" height="14" rx="4" fill="#ffffff"/>
+        <ellipse cx="260" cy="140" rx="34" ry="21" fill="#7a4a1c" transform="rotate(-20 260 140)"/>
+        <g stroke="#fff" stroke-width="3" transform="rotate(-20 260 140)"><line x1="244" y1="140" x2="276" y2="140"/><line x1="252" y1="135" x2="252" y2="145"/><line x1="260" y1="135" x2="260" y2="145"/><line x1="268" y1="135" x2="268" y2="145"/></g>
+        <path class="glint" d="M215 100 Q214 160 240 195" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".5"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<style>
+.plaque{margin-top:24px;background:linear-gradient(160deg,#2e1d4f,#150c26);border-radius:16px;padding:clamp(18px,3vw,32px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.plaque h3{color:var(--gold);text-align:center;font-size:22px;margin-bottom:18px}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.plate{background:linear-gradient(100deg,#9c99ab,#ffffff 45%,#d9d6e6 70%,#8c8a99);color:#1b1030;border-radius:6px;padding:10px 14px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.3)}
+.plate .y{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1}
+.plate .n{font-weight:800;font-size:17px}.plate .t{font-size:13px;opacity:.8}
+.plate.empty{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.plate.live{background:rgba(228,214,255,.12);color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+</style>
+<section class="band" id="champions">
+  <div class="wrap">
+    <h2>The perpetual plaque</h2>
+    <p class="lede">One plate per season, engraved the night the championship ends. 2026 gets the first one.</p>
+    <div class="plaque"><h3>Managers of the Year</h3><div class="plates" id="plates"></div></div>
+  </div>
+</section>
+
+<style>
+#awards{background:var(--turf2);color:#fff}
+.years{display:flex;gap:8px;margin:18px 0 24px;flex-wrap:wrap}
+.years button{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:800}
+.years button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1030}
+.awards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.aw{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.aw svg{width:56px;height:56px;margin-bottom:4px}
+.aw h3{font-size:19px;color:var(--gold)}
+.aw .who{font-size:24px;font-weight:800;line-height:1.2}
+.aw .who.tbd{opacity:.55}
+.aw .why{opacity:.85;font-size:15px}
+.aw.shame h3{color:#ff7a9c}
+</style>
+<section class="band" id="awards">
+  <div class="wrap">
+    <h2>Season awards</h2>
+    <div class="years" id="years" role="group" aria-label="Pick a season"></div>
+    <div class="awards" id="awardGrid"></div>
+  </div>
+</section>
+
+<style>
+.dtools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
+.dtools label{font-weight:600}
+.dtools select{min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+.legend span{padding:2px 8px;border-radius:6px;font-weight:800;color:#14201a}
+.board{display:grid;grid-template-columns:56px repeat(12,minmax(112px,1fr));gap:6px;min-width:1460px;padding-bottom:6px}
+.board .hd{font-weight:800;font-size:13px;text-align:center;padding:8px 4px;background:var(--turf2);color:#fff;border-radius:8px;line-height:1.2}
+.board .rd{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.pk{border-radius:8px;padding:7px 9px;color:#14201a;line-height:1.2;transition:opacity .2s}
+.pk .no{font-size:12px;font-weight:600;opacity:.7;display:flex;justify-content:space-between}
+.pk .pl{font-weight:800;font-size:14px}
+.pk.dim{opacity:.18}
+.pk .tr{font-size:12px;font-weight:800;margin-top:3px;color:#7a0f2e}
+.RB{background:#7fd3a0}.WR{background:#8ec5ff}.QB{background:#ffb3a7}.TE{background:#ffd56b}.K{background:#d9d6e6}.DEF{background:#c7b3ff}
+</style>
+<section class="band" id="draft">
+  <div class="wrap">
+    <h2>2026 draft board</h2>
+    <p class="lede">15 rounds, 12-team snake. Pick a manager to light up their draft. Scroll sideways to see every team.</p>
+    <div class="dtools">
+      <label for="mgr">Manager</label>
+      <select id="mgr"><option value="">Everyone</option></select>
+      <div class="legend"><span class="QB">QB</span><span class="RB">RB</span><span class="WR">WR</span><span class="TE">TE</span><span class="K">K</span><span class="DEF">DEF</span></div>
+    </div>
+    <div class="scroll"><div class="board" id="board"></div></div>
+  </div>
+</section>
+
+<style>
+#punishments{background:#0e0a17;color:#fff}
+#punishments .lede{color:rgba(255,255,255,.7)}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;margin-top:24px}
+.vid{background:#1a1328;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column}
+.thumb{position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 70% 30%,rgba(126,31,255,.6),transparent 60%),linear-gradient(160deg,#2a1748,#0b0714);display:flex;align-items:flex-end;padding:16px;color:#fff;text-decoration:none}
+.thumb .play{position:absolute;top:50%;left:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.thumb .play::after{content:"";border-left:20px solid #fff;border-top:12px solid transparent;border-bottom:12px solid transparent;margin-left:5px}
+.thumb .wk{position:absolute;top:14px;left:14px;background:var(--gold);color:#1b1030;font-weight:800;font-size:13px;padding:3px 10px;border-radius:6px}
+.thumb h3{font-size:clamp(22px,3vw,28px);text-shadow:0 2px 12px rgba(0,0,0,.7);position:relative}
+.vwrap{position:relative;background:#000;display:flex;justify-content:center}
+.vwrap video{display:block;width:100%;max-width:400px;aspect-ratio:356/634;max-height:72vh;background:#000}
+.vwrap .wk{position:absolute;top:14px;left:14px;z-index:1;background:var(--gold);color:#1b1030;font-weight:800;font-size:13px;padding:3px 10px;border-radius:6px}
+.vt{font-size:clamp(22px,3vw,26px)}
+.vid .body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:10px}
+.vs{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:18px;color:var(--gold)}
+.vs em{font-style:normal;color:rgba(255,255,255,.5);padding:0 6px}
+.cap{font-size:17px;line-height:1.5;font-style:italic}
+.bet{font-size:14px;color:rgba(255,255,255,.75);border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+.bet b{color:#ff7a9c}
+.quote{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;color:rgba(255,255,255,.85)}
+.vid.next .thumb{background:repeating-linear-gradient(135deg,#1a1328 0 14px,#211833 14px 28px)}
+.vid.next .play{background:rgba(255,255,255,.12)}
+.menuh{font-size:clamp(24px,3vw,30px);margin-top:48px}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:18px}
+.dish{background:#1a1328;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+.dish .n{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;color:var(--red)}
+.dish strong{display:block;font-size:18px}.dish span{font-size:14px;color:rgba(255,255,255,.7)}
+.dish.add{border-style:dashed}
+.rule0{margin-top:14px;font-size:15px;color:rgba(255,255,255,.8)}.rule0 b{color:#ff7a9c}
+</style>
+<section class="band" id="punishments">
+  <div class="wrap">
+    <h2>Punishment wall</h2>
+    <p class="lede">Side bets, lost. Dignity, also lost. Every punishment video from the season, with the story behind it.</p>
+    <div class="vids" id="vids"></div>
+    <h3 class="menuh">The last-place menu</h3>
+    <p class="lede">Finish last and you pick your poison from this list. Anyone in the league can pitch a new one in the group chat.</p>
+    <div class="menu" id="menu"></div>
+    <p class="rule0"><b>The 0-14 rule:</b> go winless and you owe two punishments.</p>
+  </div>
+</section>
+
+<style>
+#week{background:var(--bg)}
+.mus{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px}
+.mu{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.mu.hot{border:2px solid light-dark(#6001d2,#7e3fe0)}
+.sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.side strong{display:block;font-size:17px;line-height:1.2}.side small{color:var(--mute);font-size:13px;white-space:nowrap}
+.side.r{text-align:right}
+.vsb{font-family:Graduate,serif;font-size:14px;color:light-dark(#6001d2,#b48cff)}
+.mu h3{font-family:Barlow,sans-serif;font-weight:800;font-size:19px;line-height:1.25}
+.mu p{margin:0;font-size:15px;color:var(--mute)}
+.net{background:light-dark(#f4efff,#221a35);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
+.net b{display:block;font-size:12px;color:light-dark(#4b00a6,#c9b0ff);margin-bottom:2px}
+.pj{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.pj b{color:var(--ink)}
+.al{border-left:4px solid var(--red);padding:4px 0 4px 10px;font-size:14px}.al b{display:block;font-size:12px;color:var(--red)}
+.mu.proj{grid-column:1/-1;background:light-dark(#6001d2,#2a1252);color:#fff;border:0}.mu.proj p{color:rgba(255,255,255,.85)}.mu.proj .tag{background:#fff;color:#4b00a6}
+.pr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}.pr div{background:rgba(255,255,255,.12);border-radius:10px;padding:8px 12px;font-size:14px}.pr b{display:block;font-size:16px}.pr .out b{color:#ffb0c4}.brh{margin:6px 0 0!important}
+.mu.last{border:2px solid var(--red);grid-column:1/-1}
+.mu.last .tag{background:var(--red);color:#fff}
+.lp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lp strong{display:block;font-size:17px}.lp small{color:var(--mute);font-size:13px}
+.mu .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;background:light-dark(#efe7ff,#2c2240);color:light-dark(#4b00a6,#d9c6ff)}
+</style>
+<section class="band" id="week">
+  <div class="wrap">
+    <h2>Week 14: Win and you're in</h2>
+    <p class="lede">Last week of the regular season. Four managers are locked in, six are chasing the other four spots, and ties are broken by points for, so every decimal counts. Margins are as of Week 13; projections and lineups as of Tuesday morning.</p>
+    <div class="mus" id="mus"></div>
+  </div>
+</section>
+
+<style>
+#bracket{background:var(--turf2);color:#fff}
+#bracket .lede{color:rgba(255,255,255,.8)}
+.brk{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr)) minmax(180px,.8fr);gap:40px;min-width:1000px;margin-top:24px}
+.rnd{display:flex;flex-direction:column}
+.rnd h3{font-family:Barlow,sans-serif;font-weight:800;font-size:15px;color:#e4d6ff;margin-bottom:12px;height:20px}
+.rnd h3 small{font-weight:600;opacity:.7;margin-left:6px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:space-around;height:520px}
+.pair{flex:1;display:flex;flex-direction:column;justify-content:space-around;position:relative}
+.pair::after{content:"";position:absolute;right:-21px;top:25%;bottom:25%;border-right:2px solid rgba(255,255,255,.35)}
+.mt{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.18);border-radius:12px;overflow:hidden;position:relative}
+.col:not(.first) .mt::before{content:"";position:absolute;left:-21px;top:50%;width:20px;border-top:2px solid rgba(255,255,255,.35)}
+.pair .mt::after{content:"";position:absolute;right:-21px;top:50%;width:20px;border-top:2px solid rgba(255,255,255,.35)}
+.tm{display:flex;gap:10px;align-items:center;padding:9px 12px;font-weight:600;font-size:15px}
+.tm+.tm{border-top:1px solid rgba(255,255,255,.12)}
+.tm .sd{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:#e4d6ff;width:18px;text-align:right;flex:none}
+.tm.tbd{color:rgba(255,255,255,.5);font-weight:400}
+.champ2{border:2px solid #fff;border-radius:16px;padding:18px;text-align:center;background:rgba(255,255,255,.08);margin:auto 0}
+.champ2 svg{width:64px;height:64px}
+.champ2 b{display:block;font-family:Graduate,serif;font-weight:400;font-size:20px;margin-top:6px}
+.champ2 span{font-size:14px;opacity:.75}
+</style>
+<section class="band" id="bracket">
+  <div class="wrap">
+    <h2>Playoff bracket</h2>
+    <p class="lede">Top 8 make it: 1 plays 8, 2 plays 7, 3 plays 6, 4 plays 5. Seeds shown are the current standings after Week 13 and lock after Week 14.</p>
+    <div class="scroll"><div class="brk" id="brk"></div></div>
+  </div>
+</section>
+
+<style>
+#standings table{width:100%;border-collapse:collapse;margin-top:20px;background:var(--card);border-radius:14px;overflow:hidden}
+#standings th,#standings td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
+#standings th{font-size:13px;color:var(--mute);font-weight:600}
+#standings td.num,#standings th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rk{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px}
+.po{display:inline-block;font-size:12px;font-weight:800;background:var(--gold);color:#1b1030;border-radius:6px;padding:1px 7px;margin-left:6px}
+.tb{background:var(--red);color:#fff}
+.st{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;margin-left:6px}.st.cl{background:#1f9d55;color:#fff}.st.el{background:var(--red);color:#fff}
+#standings tr.cut td{padding:6px 14px;font-size:13px;font-weight:800;color:light-dark(#6001d2,#b48cff);border-bottom:3px solid light-dark(#6001d2,#b48cff);background:transparent}
+#standings tr.cut td::before{display:none}
+@media(max-width:600px){#standings tr.cut td{padding-inline-start:0}}
+</style>
+<section class="band" id="standings">
+  <div class="wrap">
+    <h2>2026 standings</h2>
+    <p class="lede" id="stNote"></p>
+    <table class="stack"><thead><tr><th>Rank</th><th>Manager</th><th class="num">Record</th><th class="num">Points for</th></tr></thead><tbody id="stBody"></tbody></table>
+  </div>
+</section>
+
+<style>
+#stats{background:var(--card)}
+#stats table{width:100%;border-collapse:collapse;margin-top:20px}
+#stats th,#stats td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
+#stats th{font-size:13px;color:var(--mute);font-weight:600}
+#stats .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#stats td.lead{font-weight:800;color:light-dark(#6001d2,#b48cff)}
+</style>
+<section class="band" id="stats">
+  <div class="wrap">
+    <h2>All-time stats</h2>
+    <p class="lede">Since the league began in 2026, sorted by points for. League totals: 323 moves and 18 trades. Rey has made 2 moves all season and is 9-4.</p>
+    <table class="stack"><thead><tr><th>Manager</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">Moves</th><th class="num">Trades</th></tr></thead><tbody id="statBody"></tbody></table>
+  </div>
+</section>
+
+<style>
+#trades{background:var(--bg)}
+#tyears button{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid light-dark(#6001d2,#b48cff);background:transparent;color:var(--ink);font-weight:800}#tyears button[aria-pressed=true]{background:light-dark(#6001d2,#b48cff);color:light-dark(#fff,#1b1030)}
+.tfilter{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.tfilter label{font-weight:600}
+.tfilter select{min-height:44px;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tlist{display:grid;gap:12px}
+.tr1{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tr1 .d{font-size:13px;color:var(--mute);font-weight:600}
+.tr1 .sw{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:start;margin-top:6px}
+.tr1 .sw strong{display:block;font-size:16px}
+.tr1 .sw span{display:block;font-size:14px;color:var(--mute)}
+.tr1 .arr{color:light-dark(#6001d2,#b48cff);font-weight:800;text-align:center;padding-top:2px}
+.tr1 .note{margin-top:8px;font-size:13px;font-weight:700;color:light-dark(#4b00a6,#c9b0ff)}
+@media(max-width:600px){.tr1 .sw{grid-template-columns:1fr}.tr1 .arr{text-align:left;padding:0}}
+</style>
+<section class="band" id="trades">
+  <div class="wrap">
+    <h2>Trade tracker</h2>
+    <p class="lede" id="tLede"></p>
+    <div class="tfilter"><div class="years" id="tyears" role="group" aria-label="Pick a season" style="margin:0"></div><label for="tmgr">Manager</label><select id="tmgr"><option value="">Everyone</option></select></div>
+    <div class="tlist" id="tlist"></div>
+  </div>
+</section>
+
+<style>
+#rules{background:var(--turf);color:#fff}
+#rules .lede{color:rgba(255,255,255,.8)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin:22px 0}
+.fact{background:rgba(0,0,0,.2);border-radius:14px;padding:14px 16px}
+.fact b{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:clamp(28px,4vw,36px);line-height:1;white-space:nowrap}
+.fact span{font-size:14px;opacity:.85}
+.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.doc{display:flex;gap:16px;align-items:center;background:#fff;color:#1b1030;border-radius:16px;padding:18px 20px;text-decoration:none;min-height:88px;box-shadow:0 8px 20px rgba(0,0,0,.2);transition:transform .15s}
+.doc:hover{transform:translateY(-2px)}
+.doc svg{flex:none;width:44px;height:52px}
+.doc strong{display:block;font-size:19px}.doc small{color:#5e5470;font-size:14px}
+.doc .go{margin-left:auto;font-weight:800;color:#6001d2;white-space:nowrap}
+</style>
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>League rules</h2>
+    <p class="lede">The official docs live in Google Docs and are always the latest version. Rule changes need a 3/4 vote.</p>
+    <div class="facts">
+      <div class="fact"><b>$50</b><span>Buy-in, due on draft day</span></div>
+      <div class="fact"><b>$600</b><span>First-place prize</span></div>
+      <div class="fact"><b>9 of 12</b><span>Votes to change a rule</span></div>
+      <div class="fact"><b>Top 8</b><span>Make the playoffs, points-for tiebreaker</span></div>
+      <div class="fact"><b>3 weeks</b><span>Of playoffs to crown a champ</span></div>
+      <div class="fact"><b>8 + 1</b><span>Keepers from 2027, plus a free rookie. Waiver pickups keep at a 15th-round cost</span></div>
+      <div class="fact"><b>2</b><span>Franchise tags per manager</span></div>
+    </div>
+    <div class="docs">
+      <a class="doc" href="https://docs.google.com/document/d/14qJt6nl-9I9SO3OtRMnR-mxHIEMxxGu-PdPBcQxM0jA/edit?usp=drivesdk" target="_blank" rel="noopener"><svg viewBox="0 0 44 52"><path d="M4 0h26l14 14v34a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#6001d2"/><path d="M30 0v14h14" fill="#b48cff"/><g stroke="#fff" stroke-width="3"><line x1="10" y1="26" x2="34" y2="26"/><line x1="10" y1="33" x2="34" y2="33"/><line x1="10" y1="40" x2="26" y2="40"/></g></svg><span><strong>League syllabus</strong><small>Buy-in, payouts, scoring, conduct</small></span><span class="go">Open</span></a>
+      <a class="doc" href="https://docs.google.com/document/d/1O33KAtm6q7_L-wIO3USoFBL3kqjAH_0d7BtEYm13O6o/edit?usp=drivesdk" target="_blank" rel="noopener"><svg viewBox="0 0 44 52"><path d="M4 0h26l14 14v34a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z" fill="#ff3d6e"/><path d="M30 0v14h14" fill="#ffb0c4"/><path d="M22 22l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#fff"/></svg><span><strong>Franchise tag rights</strong><small>Protecting your homegrown players</small></span><span class="go">Open</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.feed{display:grid;gap:14px;margin-top:20px;max-width:760px}
+.post{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--turf);border-radius:12px;padding:16px 18px}
+.post.trash{border-left-color:var(--red)}
+.post .meta{font-size:13px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap}
+.post h3{font-family:Barlow,sans-serif;font-weight:800;font-size:19px;margin:4px 0}
+.post p{margin:0}
+footer{background:var(--turf2);color:rgba(255,255,255,.8);text-align:center;padding:28px 16px;font-size:14px}
+</style>
+<section class="band" id="news">
+  <div class="wrap">
+    <h2>League news</h2>
+    <div class="feed" id="feed"></div>
+  </div>
+</section>
+<footer>Est. 2026 · <span id="footName">KYS League</span> · All trash talk is final</footer>
+
+<script>
+{
+const LEAGUE="KYS League";
+const FIRST_YEAR=2026;
+const champions=[]; // add {y:2026,n:"Name",t:"Team name"} after the title game
+const awards={
+  2026:{mvp:["TBD","Crowned after the championship"],wire:["TBD","The pickup that changed a season"],draft:["TBD","Voted on at season's end"],trade:["TBD","The deal nobody will let you forget"],active:["TBD","Most moves, most trades, most group-chat noise"]}
+};
+const AW=[
+  {k:"mvp",name:"Manager of the Year",icon:"cup"},
+  {k:"wire",name:"Waiver Wire of the Year",icon:"wire"},
+  {k:"draft",name:"Worst Draft of the Year",icon:"cap",shame:1},
+  {k:"trade",name:"Worst Trade of the Year",icon:"trade",shame:1},
+  {k:"active",name:"Most Active Manager",icon:"bolt"}
+];
+// Draft order for round 1 (snake)
+const order=["Lleyton Okada Lorenzo", "Gerald Liu", "Sebastian Lantero", "Rey Avila", "Neemah Shahidi", "Montana Wells", "Kameron Relvas", "Noah Potter", "Ali Abukishk", "Max Potter", "Dilbar Dhaliwal", "Anthony Nimri"];
+// [round, pick, player, pos, NFL team, manager]
+const picks=[
+[1, 1, "Jahmyr Gibbs", "RB", "Det", "Lleyton Okada Lorenzo"],
+[1, 2, "Bijan Robinson", "RB", "Atl", "Gerald Liu"],
+[1, 3, "Puka Nacua", "WR", "LAR", "Sebastian Lantero"],
+[1, 4, "Ja'Marr Chase", "WR", "Cin", "Rey Avila"],
+[1, 5, "Jaxon Smith-Njigba", "WR", "Sea", "Neemah Shahidi"],
+[1, 6, "Jonathan Taylor", "RB", "Ind", "Montana Wells"],
+[1, 7, "Amon-Ra St. Brown", "WR", "Det", "Kameron Relvas"],
+[1, 8, "Christian McCaffrey", "RB", "SF", "Noah Potter"],
+[1, 9, "CeeDee Lamb", "WR", "Dal", "Ali Abukishk"],
+[1, 10, "Saquon Barkley", "RB", "Phi", "Max Potter"],
+[1, 11, "Justin Jefferson", "WR", "Min", "Dilbar Dhaliwal"],
+[1, 12, "Ashton Jeanty", "RB", "LV", "Anthony Nimri", "Rights traded to Ali"],
+[2, 1, "Jeremiyah Love", "RB", "Ari", "Anthony Nimri"],
+[2, 2, "James Cook III", "RB", "Buf", "Dilbar Dhaliwal"],
+[2, 3, "Kenneth Walker III", "RB", "KC", "Max Potter"],
+[2, 4, "De'Von Achane", "RB", "Mia", "Ali Abukishk"],
+[2, 5, "Omarion Hampton", "RB", "LAC", "Noah Potter"],
+[2, 6, "Drake London", "WR", "Atl", "Kameron Relvas"],
+[2, 7, "Nico Collins", "WR", "Hou", "Montana Wells"],
+[2, 8, "Malik Nabers", "WR", "NYG", "Neemah Shahidi"],
+[2, 9, "Derrick Henry", "RB", "Bal", "Rey Avila"],
+[2, 10, "A.J. Brown", "WR", "NE", "Sebastian Lantero"],
+[2, 11, "Brock Bowers", "TE", "LV", "Gerald Liu"],
+[2, 12, "Chase Brown", "RB", "Cin", "Lleyton Okada Lorenzo"],
+[3, 1, "Josh Allen", "QB", "Buf", "Lleyton Okada Lorenzo"],
+[3, 2, "DeVonta Smith", "WR", "Phi", "Gerald Liu"],
+[3, 3, "Kyren Williams", "RB", "LAR", "Sebastian Lantero"],
+[3, 4, "Drake Maye", "QB", "NE", "Rey Avila"],
+[3, 5, "George Pickens", "WR", "Dal", "Neemah Shahidi"],
+[3, 6, "Zay Flowers", "WR", "Bal", "Montana Wells"],
+[3, 7, "Breece Hall", "RB", "NYJ", "Kameron Relvas"],
+[3, 8, "Rashee Rice", "WR", "KC", "Noah Potter"],
+[3, 9, "Tetairoa McMillan", "WR", "Car", "Ali Abukishk", "Rights traded to Anthony"],
+[3, 10, "Tee Higgins", "WR", "Cin", "Max Potter"],
+[3, 11, "Lamar Jackson", "QB", "Bal", "Dilbar Dhaliwal"],
+[3, 12, "Garrett Wilson", "WR", "NYJ", "Anthony Nimri"],
+[4, 1, "Emeka Egbuka", "WR", "TB", "Anthony Nimri"],
+[4, 2, "Ladd McConkey", "WR", "LAC", "Dilbar Dhaliwal"],
+[4, 3, "Joe Burrow", "QB", "Cin", "Max Potter"],
+[4, 4, "Trey McBride", "TE", "Ari", "Ali Abukishk"],
+[4, 5, "Chris Olave", "WR", "NO", "Noah Potter"],
+[4, 6, "Cam Skattebo", "RB", "NYG", "Kameron Relvas"],
+[4, 7, "Josh Jacobs", "RB", "GB", "Montana Wells"],
+[4, 8, "Javonte Williams", "RB", "Dal", "Neemah Shahidi"],
+[4, 9, "Travis Etienne Jr.", "RB", "NO", "Rey Avila"],
+[4, 10, "D'Andre Swift", "RB", "Chi", "Sebastian Lantero"],
+[4, 11, "Rome Odunze", "WR", "Chi", "Gerald Liu"],
+[4, 12, "Terry McLaurin", "WR", "Was", "Lleyton Okada Lorenzo"],
+[5, 1, "DJ Moore", "WR", "Buf", "Lleyton Okada Lorenzo"],
+[5, 2, "Jayden Daniels", "QB", "Was", "Gerald Liu"],
+[5, 3, "Caleb Williams", "QB", "Chi", "Sebastian Lantero"],
+[5, 4, "Christian Watson", "WR", "GB", "Rey Avila"],
+[5, 5, "Quinshon Judkins", "RB", "Cle", "Neemah Shahidi"],
+[5, 6, "Jadarian Price", "RB", "Sea", "Montana Wells"],
+[5, 7, "Colston Loveland", "TE", "Chi", "Kameron Relvas"],
+[5, 8, "Davante Adams", "WR", "LAR", "Noah Potter"],
+[5, 9, "Jaylen Waddle", "WR", "Den", "Ali Abukishk"],
+[5, 10, "Makai Lemon", "WR", "Phi", "Max Potter"],
+[5, 11, "Bucky Irving", "RB", "TB", "Dilbar Dhaliwal"],
+[5, 12, "Jalen Hurts", "QB", "Phi", "Anthony Nimri"],
+[6, 1, "Carnell Tate", "WR", "Ten", "Anthony Nimri"],
+[6, 2, "Tyler Warren", "TE", "Ind", "Dilbar Dhaliwal"],
+[6, 3, "Jordyn Tyson", "WR", "NO", "Max Potter"],
+[6, 4, "Zach Charbonnet", "RB", "Sea", "Ali Abukishk", "Rights traded to Anthony"],
+[6, 5, "Luther Burden III", "WR", "Chi", "Noah Potter"],
+[6, 6, "Justin Herbert", "QB", "LAC", "Kameron Relvas"],
+[6, 7, "Michael Wilson", "WR", "Ari", "Montana Wells"],
+[6, 8, "Mike Evans", "WR", "SF", "Neemah Shahidi"],
+[6, 9, "David Montgomery", "RB", "Hou", "Rey Avila"],
+[6, 10, "Rhamondre Stevenson", "RB", "NE", "Sebastian Lantero"],
+[6, 11, "TreVeyon Henderson", "RB", "NE", "Gerald Liu"],
+[6, 12, "Bhayshul Tuten", "RB", "Jax", "Lleyton Okada Lorenzo"],
+[7, 1, "Jameson Williams", "WR", "Det", "Lleyton Okada Lorenzo"],
+[7, 2, "Brian Thomas Jr.", "WR", "Jax", "Gerald Liu"],
+[7, 3, "Jaylen Warren", "RB", "Pit", "Sebastian Lantero"],
+[7, 4, "Tucker Kraft", "TE", "GB", "Rey Avila"],
+[7, 5, "Patrick Mahomes", "QB", "KC", "Neemah Shahidi"],
+[7, 6, "Sam LaPorta", "TE", "Det", "Montana Wells"],
+[7, 7, "Chuba Hubbard", "RB", "Car", "Kameron Relvas"],
+[7, 8, "Marvin Harrison Jr.", "WR", "Hou", "Noah Potter"],
+[7, 9, "RJ Harvey", "RB", "Den", "Ali Abukishk"],
+[7, 10, "Tony Pollard", "RB", "Ten", "Max Potter"],
+[7, 11, "DK Metcalf", "WR", "Pit", "Dilbar Dhaliwal"],
+[7, 12, "Jayden Reed", "WR", "GB", "Anthony Nimri"],
+[8, 1, "Xavier Worthy", "WR", "KC", "Anthony Nimri"],
+[8, 2, "Courtland Sutton", "WR", "Den", "Dilbar Dhaliwal"],
+[8, 3, "Chris Godwin Jr.", "WR", "TB", "Max Potter"],
+[8, 4, "Dak Prescott", "QB", "Dal", "Ali Abukishk"],
+[8, 5, "Parker Washington", "WR", "Jax", "Noah Potter"],
+[8, 6, "Rico Dowdle", "RB", "Pit", "Kameron Relvas"],
+[8, 7, "Alec Pierce", "WR", "Ind", "Montana Wells"],
+[8, 8, "Harold Fannin Jr.", "TE", "Cle", "Neemah Shahidi"],
+[8, 9, "Brandon Aubrey", "K", "Dal", "Rey Avila"],
+[8, 10, "Kyle Pitts Sr.", "TE", "Atl", "Sebastian Lantero"],
+[8, 11, "Stefon Diggs", "WR", "Was", "Gerald Liu"],
+[8, 12, "Travis Kelce", "TE", "KC", "Lleyton Okada Lorenzo"],
+[9, 1, "Kyle Monangai", "RB", "Chi", "Lleyton Okada Lorenzo"],
+[9, 2, "Josh Downs", "WR", "KC", "Gerald Liu"],
+[9, 3, "Michael Pittman Jr.", "WR", "Pit", "Sebastian Lantero"],
+[9, 4, "J.K. Dobbins", "RB", "Jax", "Rey Avila"],
+[9, 5, "Jordan Mason", "RB", "Min", "Neemah Shahidi"],
+[9, 6, "Bo Nix", "QB", "Den", "Montana Wells"],
+[9, 7, "Quentin Johnston", "WR", "LAC", "Kameron Relvas"],
+[9, 8, "George Kittle", "TE", "SF", "Noah Potter"],
+[9, 9, "Jacory Croskey-Merritt", "RB", "Was", "Ali Abukishk"],
+[9, 10, "Rachaad White", "RB", "Was", "Max Potter"],
+[9, 11, "Kenny Gainwell", "RB", "TB", "Dilbar Dhaliwal"],
+[9, 12, "Blake Corum", "RB", "LAR", "Anthony Nimri"],
+[10, 1, "Jake Ferguson", "TE", "Dal", "Anthony Nimri"],
+[10, 2, "Jonathon Brooks", "RB", "Car", "Dilbar Dhaliwal"],
+[10, 3, "Dallas Goedert", "TE", "Phi", "Max Potter"],
+[10, 4, "Texans", "DEF", "Hou", "Ali Abukishk"],
+[10, 5, "Jaxson Dart", "QB", "NYG", "Noah Potter"],
+[10, 6, "Jordan Addison", "WR", "Min", "Kameron Relvas"],
+[10, 7, "Keon Coleman", "WR", "Buf", "Montana Wells"],
+[10, 8, "KC Concepcion Jr.", "WR", "Cle", "Neemah Shahidi"],
+[10, 9, "Aaron Jones Sr.", "RB", "Min", "Rey Avila"],
+[10, 10, "Jakobi Meyers", "WR", "Jax", "Sebastian Lantero"],
+[10, 11, "Ricky Pearsall", "WR", "SF", "Gerald Liu"],
+[10, 12, "Matthew Golden", "WR", "GB", "Lleyton Okada Lorenzo"],
+[11, 1, "Isiah Pacheco", "RB", "Det", "Lleyton Okada Lorenzo"],
+[11, 2, "Travis Hunter", "WR", "Jax", "Gerald Liu"],
+[11, 3, "Isaiah Likely", "TE", "NYG", "Sebastian Lantero"],
+[11, 4, "Fernando Mendoza", "QB", "LV", "Rey Avila"],
+[11, 5, "Romeo Doubs", "WR", "NE", "Neemah Shahidi"],
+[11, 6, "Tyrone Tracy Jr.", "RB", "NYG", "Montana Wells"],
+[11, 7, "Jalen Coker", "WR", "Car", "Kameron Relvas"],
+[11, 8, "David Njoku", "TE", "LAC", "Noah Potter"],
+[11, 9, "Jalen Nailor", "WR", "LV", "Ali Abukishk"],
+[11, 10, "Jalen McMillan", "WR", "TB", "Max Potter"],
+[11, 11, "Khalil Shakir", "WR", "Buf", "Dilbar Dhaliwal"],
+[11, 12, "Malik Willis", "QB", "Mia", "Anthony Nimri"],
+[12, 1, "Oronde Gadsden", "TE", "LAC", "Anthony Nimri"],
+[12, 2, "Woody Marks", "RB", "Hou", "Dilbar Dhaliwal"],
+[12, 3, "Jonah Coleman", "RB", "Den", "Max Potter"],
+[12, 4, "Keaton Mitchell", "RB", "LAC", "Ali Abukishk"],
+[12, 5, "Deebo Samuel Sr.", "WR", "SF", "Noah Potter"],
+[12, 6, "Chris Rodriguez Jr.", "RB", "Jax", "Kameron Relvas"],
+[12, 7, "Dylan Sampson", "RB", "Cle", "Montana Wells"],
+[12, 8, "Alvin Kamara", "RB", "NO", "Neemah Shahidi"],
+[12, 9, "Seahawks", "DEF", "Sea", "Rey Avila"],
+[12, 10, "Trevor Lawrence", "QB", "Jax", "Sebastian Lantero"],
+[12, 11, "Brian Robinson Jr.", "RB", "Atl", "Gerald Liu"],
+[12, 12, "Jared Goff", "QB", "Det", "Lleyton Okada Lorenzo"],
+[13, 1, "Rams", "DEF", "LAR", "Lleyton Okada Lorenzo"],
+[13, 2, "Calvin Ridley", "WR", "Ten", "Gerald Liu"],
+[13, 3, "Jayden Higgins", "WR", "Hou", "Sebastian Lantero"],
+[13, 4, "Wan'Dale Robinson", "WR", "Ten", "Rey Avila"],
+[13, 5, "Omar Cooper Jr.", "WR", "NYJ", "Neemah Shahidi"],
+[13, 6, "Broncos", "DEF", "Den", "Montana Wells"],
+[13, 7, "Eagles", "DEF", "Phi", "Kameron Relvas"],
+[13, 8, "Khalil Herbert", "RB", "Atl", "Noah Potter"],
+[13, 9, "Jason Myers", "K", "Sea", "Ali Abukishk"],
+[13, 10, "Mark Andrews", "TE", "Bal", "Max Potter"],
+[13, 11, "Ka'imi Fairbairn", "K", "Hou", "Dilbar Dhaliwal"],
+[13, 12, "Tyler Allgeier", "RB", "Ari", "Anthony Nimri"],
+[14, 1, "Braelon Allen", "RB", "NYJ", "Anthony Nimri"],
+[14, 2, "Vikings", "DEF", "Min", "Dilbar Dhaliwal"],
+[14, 3, "Patriots", "DEF", "NE", "Max Potter"],
+[14, 4, "Jerry Jeudy", "WR", "Cle", "Ali Abukishk"],
+[14, 5, "Chargers", "DEF", "LAC", "Noah Potter"],
+[14, 6, "Cam Little", "K", "Jax", "Kameron Relvas"],
+[14, 7, "Cameron Dicker", "K", "LAC", "Montana Wells"],
+[14, 8, "Eddy Pineiro", "K", "SF", "Neemah Shahidi"],
+[14, 9, "Dalton Kincaid", "TE", "Buf", "Rey Avila"],
+[14, 10, "Jake Bates", "K", "Det", "Sebastian Lantero"],
+[14, 11, "Kimani Vidal", "RB", "LAC", "Gerald Liu"],
+[14, 12, "Tank Bigsby", "RB", "Phi", "Lleyton Okada Lorenzo"],
+[15, 1, "Tyler Loop", "K", "Bal", "Lleyton Okada Lorenzo"],
+[15, 2, "Steelers", "DEF", "Pit", "Gerald Liu"],
+[15, 3, "Jaguars", "DEF", "Jax", "Sebastian Lantero"],
+[15, 4, "Rashid Shaheed", "WR", "Sea", "Rey Avila"],
+[15, 5, "Packers", "DEF", "GB", "Neemah Shahidi"],
+[15, 6, "Tyjae Spears", "RB", "Ten", "Montana Wells"],
+[15, 7, "Adonai Mitchell", "WR", "NYJ", "Kameron Relvas"],
+[15, 8, "Kyler Murray", "QB", "Min", "Noah Potter"],
+[15, 9, "Matthew Stafford", "QB", "LAR", "Ali Abukishk"],
+[15, 10, "Chase McLaughlin", "K", "TB", "Max Potter"],
+[15, 11, "Ravens", "DEF", "Bal", "Dilbar Dhaliwal"],
+[15, 12, "Evan McPherson", "K", "Cin", "Anthony Nimri"]
+];
+// Punishment videos: paste a TikTok / Instagram / YouTube link into url
+const punishments=[
+  {wk:"Week 5",title:"Noah's Thank Yous",a:"Noah Potter",b:"Neemah Shahidi",
+   cap:"A rivalry six years in the making. Noah and Neemah have been at each other's throats since 2020, long before the KYS League existed. In Week 5 they finally put something on it, and Noah came up short. No money, no trophy. Just bragging rights, and a video he can never take back.",
+   bet:"Side bet, loser makes a \"thank yous\" video: ankles grabbed, one deep squat for every player who let him down, and a thank-you to each by name.",
+   quote:"",url:"",video:"videos/noah-thank-yous.mp4",poster:"videos/noah-poster.jpg"},
+  {wk:"Week 12",title:"The Anthony Nimri Challenge",a:"Dilbar Dhaliwal",b:"Anthony Nimri",
+   cap:"Eleven weeks. Eleven losses. Not one manager in the KYS League had fallen to Anthony Nimri. Then came Week 12, and Dilbar Dhaliwal became the answer to a trivia question he will never live down.",
+   bet:"Lose to the winless team, make the video. A row of nut, a straight face, and a tasting review for every single one.",
+   quote:"",url:"",video:"videos/dilbar-challenge.mp4",poster:"videos/dilbar-poster.jpg"}
+];
+const standings=[ // [name, W, L, points for, role]
+  ["Max Potter",10,3,1607.38,"","Clinched"],["Lleyton Okada Lorenzo",9,4,1570.08,"Co-commissioner","Clinched"],["Rey Avila",9,4,1490.56,"","Clinched"],["Gerald Liu",8,5,1651.30,"Commissioner","Clinched"],
+  ["Noah Potter",7,6,1605.32],["Neemah Shahidi",7,6,1586.02,"Co-commissioner"],["Ali Abukishk",7,6,1546.90],["Dilbar Dhaliwal",6,7,1553.36],
+  ["Sebastian Lantero",6,7,1543.72],["Montana Wells",6,7,1408.18],["Kameron Relvas",2,11,1374.56,"","Eliminated"],["Anthony Nimri",1,12,1295.44,"","Eliminated"]
+];
+const news=[
+  {d:"Dec 9",tag:"Waivers",h:"Waiver Wednesday: the bubble goes shopping",p:"Ali did exactly what 32 moves on the season said he would, plugging his holes with Shedeur Sanders, Mark Andrews and the Bears defense. Montana spent $12 on Keenan Allen and Harrison Wallace III for one last push, Dilbar dropped $7 on Joe Mixon, and Sebastian added Devin Singletary for $5. Lleyton grabbed Darren Waller to cover McBride's bye, and even Kameron got in on it with Pat Bryant. Whether Shedeur gets the start with a playoff spot on the line is the most interesting lineup call of the week."},
+  {d:"Season",tag:"Trade history",h:"The Charbonnet boomerang",p:"Zach Charbonnet's journey: drafted by Ali, sent to Anthony in the pre-draft deal, traded by Anthony to Noah in September, flipped by Noah to his brother Max on Dec 5. Two days later Max started him against Anthony, and Charbonnet scored 26 to beat him by 3."},
+  {d:"Season",tag:"Trade history",h:"The trade that happened twice",p:"On Sep 29 Dilbar and Ali swapped eight players, including CeeDee Lamb, James Cook and Lamar Jackson. One week later they ran it back: Lamb, Waddle, Dak and Croskey-Merritt went back to Ali, and Cook, Lamar and Rashee Rice went to Dilbar with Achane and Jaylen Wright thrown in."},
+  {d:"Dec 8",tag:"Deadline",h:"Trade deadline: tonight, Tuesday at 11:59 PM",p:"Last call. Any deal not accepted by 11:59 PM Tuesday is dead until next season."},
+  {d:"Dec 8",tag:"Trade",trash:1,h:"Ali goes all in. Kameron goes… somewhere.",p:"Ali loads up for a playoff push, getting Quentin Johnston, Michael Penix, Chuba Hubbard and Jalen Coker from Kameron. Kameron, already eliminated, gets back Travis Kelce, Chase Brown, Cam Ward and Samaje Perine. In a league that turns keeper next year, that's the head-scratcher: Hubbard would have cost Kameron only a 7th-round pick to keep and Coker an 11th, while Brown carries a 2nd-round price tag with Perine breathing down his neck. Trading them away also cost Kameron the franchise-tag rights on both. The saving grace: Cam Ward and Perine were waiver pickups, so they keep at a 15th-round price that only climbs one round a year. A young, hungry Ward on that contract could make Kameron look smart for a long time."},
+  {d:"Week 14 preview",tag:"Playoff race",h:"Six managers, four playoff spots",p:"Top 8 make the playoffs (1 vs. 8, 2 vs. 7, 3 vs. 6, 4 vs. 5) and it all comes down to the final week. Noah, Neemah and Ali sit at 7-6; Dilbar, Sebastian and Montana are right behind at 6-7. Seeds 5 through 8 are wide open."},
+  {d:"Week 13",tag:"Heartbreak",trash:1,h:"Anthony's comeback dies on Monday night",p:"Fresh off his first win, Anthony went into Seahawks–Cowboys with roughly an 80% chance to win, and had been telling the group chat he'd finally arrived. Sam Darnold gave him 6 points. Max Potter's Zach Charbonnet gave 26. Final margin: 3 points. Anthony falls to 1-12."},
+  {d:"Week 12",tag:"History",h:"0-11 no more: Anthony Nimri finally wins",p:"After the worst start the league has ever seen, Anthony beat Dilbar for his first win of the season. The win also spared him the league's 0-14 rule: go winless and you owe two punishment videos."},
+  {d:"Draft day",tag:"Front office",trash:1,h:"The Sam Presti of the KYS League",p:"Anthony showed up to the draft with a pen and paper and a self-described Presti-level plan. Picking 12th in a snake draft, he agreed before the draft to send his first-round pick to Ali for a 3rd and a 6th, then made the pick, Ashton Jeanty, on Ali's behalf. He still thinks it was a good trade. Nobody else does."}
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const G='fill="#e4d6ff"';
+const ICONS={
+  cup:`<svg viewBox="0 0 56 56"><path d="M16 8h24v10c0 9-5 15-12 15S16 27 16 18Z" ${G}/><path d="M16 12H9c0 8 4 11 8 11M40 12h7c0 8-4 11-8 11" stroke="#e4d6ff" stroke-width="3" fill="none"/><rect x="25" y="33" width="6" height="8" ${G}/><rect x="18" y="41" width="20" height="7" rx="2" ${G}/></svg>`,
+  wire:`<svg viewBox="0 0 56 56"><path d="M28 10a4 4 0 1 1 4 4c-2 0-4 1-4 4v2L6 38c-2 2-1 4 2 4h40c3 0 4-2 2-4L28 20" stroke="#e4d6ff" stroke-width="3.5" fill="none" stroke-linejoin="round"/></svg>`,
+  cap:`<svg viewBox="0 0 56 56"><path d="M28 4 44 46H12Z" fill="#ff7a9c"/><rect x="8" y="44" width="40" height="6" rx="3" fill="#ff7a9c"/><text x="28" y="38" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="12" fill="#1b1030">D</text></svg>`,
+  bolt:`<svg viewBox="0 0 56 56"><path d="M31 4 12 31h13l-4 21 21-29H29Z" fill="#e4d6ff"/></svg>`,
+  trade:`<svg viewBox="0 0 56 56"><path d="M8 18h34l-8-8M48 38H14l8 8" stroke="#ff7a9c" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  bowl:`<svg viewBox="0 0 56 56"><ellipse cx="28" cy="20" rx="18" ry="7" fill="#ff7a9c"/><path d="M10 22c0 12 8 18 18 18s18-6 18-18" fill="#ff7a9c"/><rect x="20" y="40" width="16" height="8" rx="2" fill="#ff7a9c"/><ellipse cx="28" cy="20" rx="12" ry="4" fill="#1b1030" opacity=".5"/></svg>`,
+  ribbon:`<svg viewBox="0 0 56 56"><circle cx="28" cy="20" r="13" ${G}/><circle cx="28" cy="20" r="8" fill="none" stroke="#7d5cc4" stroke-width="2"/><path d="M20 30 14 50l8-4 4 7 4-20M36 30l6 20-8-4-4 7" ${G}/></svg>`
+};
+const $=id=>document.getElementById(id);
+$('navName').textContent=LEAGUE;$('footName').textContent=LEAGUE;$('title').textContent=LEAGUE+" Hall of Fame";
+
+// Plaque
+const won=new Map(champions.map(c=>[c.y,c]));
+$('plates').innerHTML=Array.from({length:12},(_,i)=>{const y=FIRST_YEAR+i,c=won.get(y);
+  if(c)return `<div class="plate"><div class="y">${y}</div><div class="n">${esc(c.n)}</div><div class="t">${esc(c.t)}</div></div>`;
+  if(i===0)return `<div class="plate live"><div class="y">${y}</div><div class="t">Being decided now</div></div>`;
+  return `<div class="plate empty"><div class="y">${y}</div><div class="t">Your name here</div></div>`}).join('');
+
+// Awards
+const yrs=Object.keys(awards).sort((a,b)=>b-a);let cur=yrs[0];
+try{const s=localStorage.getItem('league-year');if(s&&awards[s])cur=s}catch(e){}
+function renderAwards(){
+  $('years').innerHTML=yrs.map(y=>`<button type="button" data-y="${esc(y)}" aria-pressed="${y===cur}">${esc(y)}</button>`).join('');
+  const a=awards[cur];
+  $('awardGrid').innerHTML=AW.map(x=>{const v=a[x.k];if(!v)return'';return `<article class="aw${x.shame?' shame':''}">${ICONS[x.icon]}<h3>${esc(x.name)}</h3><div class="who${v[0]==='TBD'?' tbd':''}">${esc(v[0])}</div><div class="why">${esc(v[1])}</div></article>`}).join('');
+}
+$('years').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.y;try{localStorage.setItem('league-year',cur)}catch(err){}renderAwards()});
+renderAwards();
+
+// Draft board
+const T=order.length,rounds=Math.max(...picks.map(p=>p[0]));
+let html='<div></div>'+order.map(m=>`<div class="hd">${esc(m)}</div>`).join('');
+for(let r=1;r<=rounds;r++){
+  html+=`<div class="rd">R${r}</div>`;
+  for(const m of order){
+    const p=picks.find(x=>x[0]===r&&x[5]===m);
+    if(!p){html+='<div></div>';continue}
+    html+=`<div class="pk ${esc(p[3])}" data-m="${esc(m)}"><div class="no"><span>${r}.${String(p[1]).padStart(2,'0')}</span><span>${esc(p[3])} · ${esc(p[4])}</span></div><div class="pl">${esc(p[2])}</div>${p[6]?`<div class="tr">${esc(p[6])}</div>`:''}</div>`;
+  }
+}
+$('board').innerHTML=html;
+$('mgr').innerHTML+=order.map(m=>`<option>${esc(m)}</option>`).join('');
+$('mgr').addEventListener('change',e=>{const m=e.target.value;document.querySelectorAll('.pk').forEach(c=>c.classList.toggle('dim',!!m&&c.dataset.m!==m))});
+
+// Punishments
+$('vids').innerHTML=punishments.map(v=>{
+  const link=v.url?`href="${esc(v.url)}" target="_blank" rel="noopener"`:'';
+  const media=v.video?`<div class="vwrap"><span class="wk">${esc(v.wk)}</span><video controls playsinline preload="metadata" poster="${esc(v.poster||'')}" src="${esc(v.video)}"></video></div>`
+   :`<a class="thumb" ${link} aria-label="Watch ${esc(v.title)}"><span class="wk">${esc(v.wk)}</span><span class="play"></span><h3>${esc(v.title)}</h3></a>`;
+  return `<article class="vid">${media}
+  <div class="body">${v.video?`<h3 class="vt">${esc(v.title)}</h3>`:''}<div class="vs">${esc(v.a)}<em>vs</em>${esc(v.b)}</div><p class="cap" style="margin:0">${esc(v.cap)}</p>${v.quote?`<div class="quote">${esc(v.quote)}</div>`:''}<div class="bet"><b>The bet:</b> ${esc(v.bet)}</div></div></article>`}).join('')
+  +`<article class="vid next"><div class="thumb"><span class="play"></span><h3>Next victim: TBD</h3></div><div class="body"><p class="cap" style="margin:0">Someone in this league is one bad Sunday away from this wall.</p></div></article>`;
+
+// Punishment menu
+const menu=[["Dinner date with a doll","At a nice restaurant. Full dinner, full commitment."],["12 punishment videos","One for every manager in the league."]];
+$('menu').innerHTML=menu.map((m,i)=>`<div class="dish"><span class="n">${i+1}</span><div><strong>${esc(m[0])}</strong><span>${esc(m[1])}</span></div></div>`).join('')+`<div class="dish add"><span class="n">+</span><div><strong>Your idea here</strong><span>Pitch it in the group chat</span></div></div>`;
+
+// Week 14 matchups
+const rec=Object.fromEntries(standings.map((r,i)=>[r[0],{w:r[1],l:r[2],seed:i+1}]));
+const matchups=[
+ {a:"Gerald Liu",proj:[112.25,121.70],fav:"Noah Potter",pct:58,alert:"Gerald is hoping Brock Bowers, who has been out, makes it back at TE.",b:"Noah Potter",tag:"Rivalry game",hot:1,h:"An old grudge with a playoff spot on the line",p:"These two go way back, and Noah took the first meeting this season. Gerald is locked in, so this one is pure revenge, and a Gerald win drops Noah to 7-7.",
+  net:"Noah's 1,605.32 points is the best on the bubble. Even with a loss, two teams have to pass him on points to knock him out: Dilbar would need a win and 52+ more points than Noah this week, Sebastian a win and 62+, Montana a win and 197+."},
+ {a:"Neemah Shahidi",proj:[115.07,99.14],fav:"Neemah Shahidi",pct:55,alert:"Max is hoping Davante Adams comes back from IR this week. Tee Higgins is listed as out.",b:"Max Potter",tag:"Bubble",hot:1,h:"The co-commish draws the top seed",p:"Win and Neemah is in. Lose to Max and he drops to 7-7 with the second-best points total on the bubble.",
+  net:"His cushion if he loses: 32.66 over Dilbar, 42.30 over Sebastian, 177.84 over Montana. Comfortable, not bulletproof."},
+ {a:"Ali Abukishk",proj:[80.37,108.54],fav:"Anthony Nimri",pct:74,alert:"Ali hit the wire overnight for Shedeur Sanders, Mark Andrews and the Bears defense, so those open spots should be covered. Rolling with Shedeur in a must-win week? We'll see what he does.",b:"Anthony Nimri",tag:"Spoiler alert",hot:1,h:"Ali went all in. Anthony wants to ruin it.",p:"Ali just traded for four players to load up. Win and he's in. Lose and he becomes the second manager this season to fall to Anthony, with the thinnest cushion on the bubble.",
+  net:"If he loses: he already trails Dilbar by 6.46 and leads Sebastian by just 3.18. If both of them win, Ali's season comes down to a few points."},
+ {a:"Dilbar Dhaliwal",proj:[114.70,102.23],fav:"Dilbar Dhaliwal",pct:61,alert:"Lleyton covered McBride's bye by grabbing Darren Waller off waivers. Jahmyr Gibbs and Ollie Gordon II are both questionable.",b:"Lleyton Okada Lorenzo",tag:"Win and hope",hot:1,h:"Dilbar holds the 8 seed. Lleyton has won four straight.",p:"Dilbar has the best points total of the 6-7 teams, but he draws a locked-in Lleyton riding a W-4 streak.",
+  net:"Win and he's 7-7 with a 6.46-point edge on Ali and 9.64 on Sebastian. Lose and he can still sneak in at 6-8, but only if Sebastian and Montana lose too and Sebastian doesn't outscore him by 9.64+."},
+ {a:"Sebastian Lantero",proj:[109.59,94.72],fav:"Sebastian Lantero",pct:64,alert:"Rey's kicker Brandon Aubrey is on bye. Sebastian has Caleb Williams and Kyren Williams listed as questionable.",b:"Rey Avila",tag:"Win and hope",hot:1,h:"Sebastian vs. the 3 seed",p:"Sebastian has won two straight. Rey is 9-4 and already in.",
+  net:"Even a win might need a big score: at 7-7 he's 9.64 behind Dilbar and 3.18 behind Ali. Lose and he needs Dilbar and Montana to lose too, and to outscore Dilbar by 9.65+."},
+ {a:"Montana Wells",proj:[114.75,73.81],fav:"Montana Wells",pct:82,alert:"Kameron was on waivers too, adding Pat Bryant, so his empty spots may get filled. Whether Cam Ward, Chase Brown and Kelce see the field is the question.",b:"Kameron Relvas",tag:"Long shot",h:"Montana needs a win and the right chaos",p:"The softest matchup on the bubble against a Kameron team on a seven-game losing streak. The problem is points: Montana trails Dilbar by 145.18, Ali by 138.72 and Sebastian by 135.54.",
+  net:"Cleanest path: beat Kameron, then root for Noah, Neemah and Ali to win and for Dilbar and Sebastian to lose. Then he's the only 7-7 team in the race and points don't matter."}
+];
+const mcard=m=>{const A=rec[m.a],B=rec[m.b];return `<article class="mu${m.hot?' hot':''}"><span class="tag">${esc(m.tag)}</span><div class="sides"><div class="side"><strong>${esc(m.a)}</strong><small>${A.w}-${A.l} · #${A.seed}</small></div><span class="vsb">vs</span><div class="side r"><strong>${esc(m.b)}</strong><small>${B.w}-${B.l} · #${B.seed}</small></div></div><div class="pj">Tuesday projection ${m.proj[0].toFixed(2)} – ${m.proj[1].toFixed(2)} · <b>${esc(m.fav.split(' ')[0])} ${m.pct}%</b></div><h3>${esc(m.h)}</h3><p>${esc(m.p)}</p>${m.alert?`<div class="al"><b>Lineup watch</b>${esc(m.alert)}</div>`:''}${m.net?`<div class="net"><b>Safety net</b>${esc(m.net)}</div>`:''}</article>`};
+$('mus').innerHTML=`<article class="mu proj"><span class="tag">Before waivers</span><h3>Tuesday's projections had Ali out. Then he went shopping.</h3><p>Before waivers cleared, Yahoo favored Noah, Neemah, Dilbar, Sebastian and Montana, plus Anthony over an Ali team with three empty spots. That would have left four teams at 7-7 fighting for the last two spots on points for:</p><div class="pr"><div><b>Dilbar · 1,668.06</b>In</div><div><b>Sebastian · 1,653.31</b>In</div><div class="out"><b>Ali · 1,627.27</b>Out</div><div class="out"><b>Montana · 1,522.93</b>Out</div></div><p>Projected season totals as of Tuesday. Ali has since filled his lineup, so his number should climb and this race is back to a coin flip.</p></article>`+matchups.map(mcard).join('')+`<article class="mu last"><span class="tag">Last place watch</span>
+ <div class="lp"><div><strong>Anthony Nimri</strong><small>1-12 · plays Ali</small></div><div><strong>Kameron Relvas</strong><small>2-11 · plays Montana</small></div></div>
+ <h3>Anthony might not finish last. Seriously.</h3>
+ <p>The whole league has been clowning Anthony all year, but it isn't locked. If Anthony beats Ali and Kameron loses to Montana, both finish 2-12, and per the syllabus a tie for last means a best-of-3 series to decide who takes the punishment. Any other result and Anthony finishes last. Anthony's path got harder overnight: Ali filled his empty spots on waivers. Montana is still a big favorite over Kameron.</p>
+ <div class="net"><b>The twist</b>Montana's playoff dream needs Ali to beat Anthony. Anthony's escape needs Ali to lose and Montana to win. Somebody's heart is getting broken Monday night.</div></article>`;
+
+// All-time stats: add moves and trades as "Name":[moves,trades]
+const activity={"Max Potter":[33,2],"Lleyton Okada Lorenzo":[33,3],"Rey Avila":[2,1],"Gerald Liu":[22,1],"Noah Potter":[66,6],"Neemah Shahidi":[13,1],"Ali Abukishk":[32,9],"Dilbar Dhaliwal":[29,3],"Sebastian Lantero":[23,1],"Montana Wells":[37,4],"Kameron Relvas":[5,1],"Anthony Nimri":[28,4]};
+const maxTrades=Math.max(...Object.values(activity).map(a=>a[1]??0));
+const pa={"Max Potter":1518.80,"Lleyton Okada Lorenzo":1380.08,"Rey Avila":1371.58,"Gerald Liu":1484.52,"Noah Potter":1537.28,"Neemah Shahidi":1546.92,"Ali Abukishk":1594.44,"Dilbar Dhaliwal":1448.62,"Sebastian Lantero":1553.92,"Montana Wells":1484.12,"Kameron Relvas":1635.88,"Anthony Nimri":1676.66};
+const maxMoves=Math.max(...Object.values(activity).map(a=>a[0]??0));
+const byPF=[...standings].sort((a,b)=>b[3]-a[3]);
+$('statBody').innerHTML=byPF.map((r,i)=>{const a=activity[r[0]]||[];return `<tr><td><strong>${esc(r[0])}</strong></td><td class="num">${r[1]}-${r[2]}</td><td class="num${i===0?' lead':''}">${r[3].toFixed(2)}</td><td class="num">${pa[r[0]]!=null?pa[r[0]].toFixed(2):'—'}</td><td class="num${a[0]===maxMoves?' lead':''}">${a[0]??'—'}</td><td class="num${a[1]===maxTrades?' lead':''}">${a[1]??'—'}</td></tr>`}).join('');
+
+// Trades: [date, manager A, A gets, manager B, B gets, note]
+const trades=[["Dec 8", "Ali Abukishk", ["Quentin Johnston", "Michael Penix Jr.", "Chuba Hubbard", "Jalen Coker"], "Kameron Relvas", ["Samaje Perine", "Travis Kelce", "Cam Ward", "Chase Brown"], "Deadline-day blockbuster"], ["Dec 5", "Max Potter", ["Trevor Lawrence", "Zach Charbonnet"], "Noah Potter", ["Brock Purdy"], "Brother vs. brother, part two. Charbonnet then dropped 26 on Anthony"], ["Nov 3", "Anthony Nimri", ["Bryce Young", "Jadarian Price"], "Montana Wells", ["Jordan Love"], ""], ["Oct 16", "Neemah Shahidi", ["DJ Moore"], "Lleyton Okada Lorenzo", ["Marvin Harrison Jr."], ""], ["Oct 6", "Ali Abukishk", ["Chase Brown", "Travis Kelce"], "Lleyton Okada Lorenzo", ["Trey McBride"], ""], ["Oct 6", "Dilbar Dhaliwal", ["Rashee Rice", "James Cook III", "Jaylen Wright", "De'Von Achane", "Lamar Jackson"], "Ali Abukishk", ["CeeDee Lamb", "Jaylen Waddle", "Dak Prescott", "Jacory Croskey-Merritt"], "Part two: a week later, the big pieces went right back"], ["Oct 3", "Noah Potter", ["Ashton Jeanty", "Mike Washington Jr."], "Ali Abukishk", ["Garrett Wilson", "Bhayshul Tuten"], ""], ["Sep 29", "Rey Avila", ["Woody Marks", "Bo Nix"], "Montana Wells", ["Travis Etienne Jr."], "One of Rey's two moves all season"], ["Sep 29", "Dilbar Dhaliwal", ["CeeDee Lamb", "Jaylen Waddle", "Jacory Croskey-Merritt", "Dak Prescott"], "Ali Abukishk", ["Ladd McConkey", "Keenan Allen", "James Cook III", "Lamar Jackson"], "Part one of the trade that happened twice"], ["Sep 29", "Anthony Nimri", ["Devaughn Vele"], "Montana Wells", ["Jayden Reed"], ""], ["Sep 29", "Dilbar Dhaliwal", ["Keenan Allen"], "Montana Wells", ["Jonathon Brooks"], ""], ["Sep 27", "Ali Abukishk", ["Rashee Rice"], "Noah Potter", ["Bhayshul Tuten"], ""], ["Sep 27", "Noah Potter", ["Jalen Hurts", "Blake Corum", "Zach Charbonnet", "Garrett Wilson"], "Anthony Nimri", ["Kenyon Sadiq", "Jaxson Dart", "Keaton Mitchell", "Omarion Hampton"], ""], ["Sep 23", "Ali Abukishk", ["Mike Washington Jr."], "Noah Potter", ["Keaton Mitchell"], ""], ["Sep 23", "Sebastian Lantero", ["Stefon Diggs"], "Gerald Liu", ["Jaylen Warren"], ""], ["Aug 16", "Lleyton Okada Lorenzo", ["RJ Harvey", "Jalen Nailor"], "Ali Abukishk", ["Bhayshul Tuten", "Jared Goff"], ""], ["Aug 14", "Noah Potter", ["Dallas Goedert", "Jordyn Tyson"], "Max Potter", ["Davante Adams", "George Kittle"], "Brother vs. brother"], ["Aug 8", "Anthony Nimri", ["Tetairoa McMillan", "Zach Charbonnet"], "Ali Abukishk", ["Ashton Jeanty"], "The pre-draft deal: Anthony's first-round pick for Ali's 3rd and 6th"]];
+const tcount={};trades.forEach(t=>{tcount[t[1]]=(tcount[t[1]]||0)+1;tcount[t[3]]=(tcount[t[3]]||0)+1});
+$('tLede').textContent=`${trades.length} trades this season, newest first. Ali has been in ${tcount["Ali Abukishk"]} of them.`;
+let tSeason='2026';
+const tSeasons=['2026'];
+$('tyears').innerHTML=tSeasons.map(y=>`<button type="button" aria-pressed="${y===tSeason}">${y}</button>`).join('');
+function renderTrades(m){$('tlist').innerHTML=trades.filter(t=>(t[6]||'2026')===tSeason).filter(t=>!m||t[1]===m||t[3]===m).map(t=>`<article class="tr1"><div class="d">${esc(t[0])}</div><div class="sw"><div><strong>${esc(t[1])} gets</strong><span>${t[2].map(esc).join(', ')}</span></div><div class="arr">⇄</div><div><strong>${esc(t[3])} gets</strong><span>${t[4].map(esc).join(', ')}</span></div></div>${t[5]?`<div class="note">${esc(t[5])}</div>`:''}</article>`).join('')}
+$('tmgr').innerHTML+=Object.keys(tcount).sort().map(m=>`<option>${esc(m)}</option>`).join('');
+$('tmgr').addEventListener('change',e=>renderTrades(e.target.value));renderTrades('');
+
+// Playoff bracket (1v8 and 4v5 on top, 2v7 and 3v6 below)
+{
+const sd=standings.slice(0,8).map((r,i)=>({n:r[0],s:i+1}));
+const team=t=>`<div class="tm"><span class="sd">${t.s}</span>${esc(t.n)}</div>`;
+const tbd=l=>`<div class="tm tbd"><span class="sd"></span>${esc(l)}</div>`;
+const mt=(a,b)=>`<div class="mt">${a}${b}</div>`;
+const q=[[1,8],[4,5],[2,7],[3,6]].map(([a,b])=>mt(team(sd[a-1]),team(sd[b-1])));
+$('brk').innerHTML=
+ `<div class="rnd"><h3>Quarterfinals<small>Week 15</small></h3><div class="col first"><div class="pair">${q[0]}${q[1]}</div><div class="pair">${q[2]}${q[3]}</div></div></div>`+
+ `<div class="rnd"><h3>Semifinals<small>Week 16</small></h3><div class="col"><div class="pair">${mt(tbd('Winner 1 / 8'),tbd('Winner 4 / 5'))}${mt(tbd('Winner 2 / 7'),tbd('Winner 3 / 6'))}</div></div></div>`+
+ `<div class="rnd"><h3>Championship<small>Week 17</small></h3><div class="col">${mt(tbd('Top half winner'),tbd('Bottom half winner'))}</div></div>`+
+ `<div class="rnd"><h3>Champion</h3><div class="col"><div class="champ2"><svg viewBox="0 0 56 56"><path d="M16 8h24v10c0 9-5 15-12 15S16 27 16 18Z" fill="#e4d6ff"/><path d="M16 12H9c0 8 4 11 8 11M40 12h7c0 8-4 11-8 11" stroke="#e4d6ff" stroke-width="3" fill="none"/><rect x="25" y="33" width="6" height="8" fill="#e4d6ff"/><rect x="18" y="41" width="20" height="7" rx="2" fill="#e4d6ff"/></svg><b>TBD</b><span>First name on the plaque</span></div></div></div>`;
+}
+
+// Standings + news
+$('stBody').innerHTML=standings.map((r,i)=>(i===8?`<tr class="cut"><td colspan="4">Playoff line · top 8 make it</td></tr>`:'')+`<tr><td><span class="rk">${i+1}</span></td><td><strong>${esc(r[0])}</strong>${r[4]?`<span class="po">${esc(r[4])}</span>`:''}${r[5]?`<span class="st ${r[5]==='Clinched'?'cl':'el'}">${esc(r[5])}</span>`:''}</td><td class="num">${r[1]}-${r[2]}</td><td class="num">${r[3].toFixed(2)}</td></tr>`).join('');
+$('stNote').textContent=`${standings[0][1]+standings[0][2]} games played. Ranked by record, as in Yahoo.`;
+$('feed').innerHTML=news.map(n=>`<article class="post${n.trash?' trash':''}"><div class="meta"><span>${esc(n.d)}</span><span>${esc(n.tag)}</span></div><h3>${esc(n.h)}</h3><p>${esc(n.p)}</p></article>`).join('');
+}
+</script>
+</body>
+</html>
