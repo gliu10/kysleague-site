@@ -1141,6 +1141,72 @@ const iqOrder=[...NAMES].sort((a,b)=>IQS[b].avg-IQS[a].avg||IQS[a].bench-IQS[b].
 $('iqBody').innerHTML=iqOrder.map((n,i)=>{const q=IQS[n];return `<tr><td class="num" data-l="Rank">${i+1}</td><td data-l="Manager">${L(n)}</td><td class="num iq" data-l="Lineup IQ"><b>${q.avg.toFixed(1)}</b></td><td class="num" data-l="Best week">${q.best[1]} <small>(Wk ${q.best[0]})</small></td><td class="num" data-l="Worst week">${q.worst[1]} <small>(Wk ${q.worst[0]})</small></td><td class="num" data-l="Sideline Points">${q.bench.toFixed(1)}</td><td class="num" data-l="Coulda Won">${q.cw}</td><td class="num" data-l="Missed lineups">${q.miss}</td></tr>`}).join('');
 $('iqGrid').innerHTML=`<thead><tr><th>Manager</th>${IQ[NAMES[0]].map(v=>`<th>Wk ${v[0]}</th>`).join('')}<th>Season</th></tr></thead><tbody>${iqOrder.map(n=>`<tr><th>${L(n)}</th>${IQ[n].map(v=>`<td class="${v[1]>=90?'g1':v[1]<70?'g3':''}${v[8]?' cw':''}${v[9]?' ms':''}" title="Week ${v[0]}: ${v[1]}${v[10]?' · '+esc(v[10]):''}">${v[1]}</td>`).join('')}<td><b>${IQS[n].avg.toFixed(1)}</b></td></tr>`).join('')}</tbody>`;
 $('iqq').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));$('iqx').hidden=o});
+// Chart notes: one line per chart and up to two turning points marked on the boom-or-bust chart
+const NOTES={
+"Gerald Liu":{ann:[[5,'Warren trade: 36.8'],[12,'DeVonta Smith: 43.0']],
+ pts:"His line never once drops below the shaded range: his worst week, 105.46, is the highest floor in the league.",
+ diff:"Above the league average in 8 of 13 weeks, and his worst miss was only 17.3 below it (Week 1).",
+ rank:"Sat 9th after a 1–3 start, then went 7–2. The turn came in Week 5, when Jaylen Warren, acquired from Sebastian for Stefon Diggs, scored 36.8 in a 93-point blowout.",
+ iq:"Week 6 was a perfect lineup; Week 12 (72) was his worst, with Rome Odunze's 26.7 left on the bench."},
+"Max Potter":{ann:[[8,'Burrow: 42.5'],[13,'Charbonnet trade: 26.5']],
+ pts:"Peaked at 157.38 in Week 8, when Joe Burrow put up 42.5. Three of his 13 weeks cleared 149.",
+ diff:"Above the league average in 9 of 13 weeks, and he even won Week 11 from 15 points below it, a Mickey Mouse win over Rey.",
+ rank:"Dead last after Week 1, first by Week 4, and 1st for each of the last four weeks thanks to a six-game win streak (Weeks 6–11).",
+ iq:"Sharpest in Week 6 (98) and Week 8 (97); Week 7's 56 is his low."},
+"Rey Avila":{ann:[[5,'Drake Maye: 39.5'],[10,'3-game skid']],
+ pts:"Opened with 152.22 and hit 150.06 in Week 5, then cooled off with three straight weeks under 104 (Weeks 10–12).",
+ diff:"Below the league average in 6 weeks but still won 2 of them, including his 80.50 Mickey Mouse win in Week 6.",
+ rank:"In 1st for 6 of the first 9 weeks on an 8–1 start; a three-game skid in Weeks 10–12 dropped him to 3rd.",
+ iq:"A perfect lineup in Week 12 and a 60 in Week 4. Even the Kincaid week graded 88, because his whole bench was on bye."},
+"Lleyton Okada Lorenzo":{ann:[[5,'Trade: Trey McBride'],[12,'Gibbs: 48.2']],
+ pts:"His two best weeks, 153.5 (Week 12) and 150.2 (Week 5), both came with Jahmyr Gibbs over 37.",
+ diff:"Two deep dips, Week 6 (−36.5, when Terry McLaurin went down on Monday night) and Week 9 (−34.1); otherwise never more than 15 below average.",
+ rank:"A four-game win streak (Weeks 10–13) carried him back up to 2nd.",
+ iq:"The Week 3 empty-slot 25 is the lowest grade in the league; Week 11 was a perfect lineup."},
+"Noah Potter":{ann:[[4,'Traded injured Dart'],[10,'McCaffrey: 46.3']],
+ pts:"Week 10's 167.7, with Christian McCaffrey at 46.3, is the third-highest score of the season.",
+ diff:"Above the league average in 9 of 13 weeks, with Week 8 (−35.9) the only big miss.",
+ rank:"Top 5 in 10 of 13 weeks after flipping an injured Jaxson Dart to Anthony for Jalen Hurts and Blake Corum, but two straight losses have him on the bubble at 7–6.",
+ iq:"Never graded below 80, the best floor in the league, and a perfect lineup in Week 13."},
+"Neemah Shahidi":{ann:[[4,'4-game win streak'],[10,'Pickens: 43.5']],
+ pts:"Five straight weeks of 124+ (Weeks 3–7), then back-to-back weeks under 100.",
+ diff:"His best week, +28.9 in Week 7, was nearly matched by Week 10's +28.7, when George Pickens scored 43.5.",
+ rank:"A four-game win streak (Weeks 4–7) took him from 8th to 2nd; losses in Weeks 12 and 13 have him 6th going into the final week.",
+ iq:"Week 5 (97) was his sharpest lineup; Week 8 (62) his roughest."},
+"Dilbar Dhaliwal":{ann:[[8,'Lamar hurt, 1st play'],[13,'Jefferson: 40.9']],
+ pts:"Week 5's 161.7 is his peak, and Week 13's 144.0 came exactly when he needed it.",
+ diff:"Week 13's +39.3 was his best week against the league, with Justin Jefferson at 40.9.",
+ rank:"Stuck at 9th or 10th for most of the season, but the Week 13 win put him back in 8th, the last playoff spot. He even won Week 8 after Lamar Jackson went down on the first play.",
+ iq:"Four perfect lineups (Weeks 5, 7, 9 and 10), the most in the league."},
+"Ali Abukishk":{ann:[[5,'Lamb & Dak back'],[8,'5-game win streak']],
+ pts:"Week 11's 175.6, led by Dak Prescott's 35.9, is the second-highest score of the season.",
+ diff:"Four straight weeks below average (Weeks 4–7), then four straight well above it (Weeks 8–11).",
+ rank:"Lost four straight to sink to 10th, then won five straight (Weeks 8–12) with CeeDee Lamb and Dak Prescott back from the trade that happened twice.",
+ iq:"A perfect lineup in Week 4, and he still lost, because Rashee Rice and Ladd McConkey both left their games early."},
+"Sebastian Lantero":{ann:[[4,'Back-to-back 160s'],[12,'Stevenson: 42.0']],
+ pts:"The most volatile team in the league: 66.0 in Week 2, then back-to-back 160s in Weeks 4 and 5.",
+ diff:"Swung from −51.9 in Week 2 to +39.5 in Week 5 in the space of three weeks.",
+ rank:"A four-game losing streak (Weeks 8–11) dropped him from 6th to 10th; two straight wins have him 9th, one spot out.",
+ iq:"Week 2's 47 is his low; Week 8 was a perfect lineup."},
+"Montana Wells":{ann:[[4,'185.1: season high'],[9,'Trade: Love 36.2']],
+ pts:"Week 4's 185.1 is the highest score anyone has put up all season; none of his other weeks topped 128.",
+ diff:"Above the league average in only 2 of 13 weeks, but one of them was +61.7.",
+ rank:"Climbed to 4th after the 185 and was 5th as late as Week 8; now 10th at 6–7. Jordan Love scored 36.2 in his first week after the trade.",
+ iq:"Two perfect lineups (Weeks 5 and 11). The lineups weren't the problem."},
+"Kameron Relvas":{ann:[[4,'First win'],[12,'Hubbard: 44.0']],
+ pts:"His best three-week stretch (144.8, 120.8 and 131.0 in Weeks 10–12) went 0–3.",
+ diff:"Above the league average only 4 times; Week 10's +24.8 was the best of them.",
+ rank:"In 11th every week since Week 2.",
+ iq:"A perfect lineup in Week 4, his first win; the two missed-lineup weeks (5 and 8) are his two lowest grades."},
+"Anthony Nimri":{ann:[[4,'McMillan 45.2, still lost'],[12,'First win']],
+ pts:"Week 12's 142.7, his only score above 115, finally got him a win.",
+ diff:"Below the league average in each of the first 11 weeks; Weeks 12 and 13 are his only two above it.",
+ rank:"Last place every week since Week 2.",
+ iq:"The lineups weren't the issue: a 99 in Week 2 and a 97 in Week 7."}
+};
+const FACTS={
+"Rey Avila":{title:'The Monday Night Curse',text:"Twice this season, a player on Rey's opponent went down in the first quarter of Monday Night Football, and both injuries were season-ending. Week 2: Noah's QB Jaxson Dart hurt his knee on the Giants' first drive and finished with 0.80, and Noah lost 126.22–107.60. Week 6: Lleyton's Terry McLaurin tore his patellar tendon on the Commanders' first-quarter drive and finished with 3.70, and Rey's 80.50 beat Lleyton's 74.80. That's his Mickey Mouse win."}
+};
 // ---- The Field: manager profiles as a football field with a zooming camera
 {
 const host=document.getElementById('fp'),R=host.attachShadow({mode:'open'});
@@ -1206,6 +1272,10 @@ a.op{color:var(--acc);font-weight:700;text-decoration:none}
 .badge i{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:Graduate,serif;font-size:18px;background:linear-gradient(145deg,#f3ecff,#b9a3e6);color:#3d0a8a;box-shadow:inset 0 -3px 0 #0002}
 .badge b{display:block}.badge span{color:var(--mute);font-size:15px}
 .ast{border-left:5px solid var(--acc);padding:6px 14px;margin:0 0 16px;font-size:17px}
+.ins{font-weight:600;margin:-6px 0 22px!important}
+.fact{border:2px solid var(--pink);border-radius:14px;padding:12px 16px;margin:4px 0 16px}
+.fact b{display:block;font-family:Graduate,serif;font-weight:400;font-size:19px;margin-bottom:4px;color:var(--pink)}
+.ch .an{font:700 19px Barlow,sans-serif;fill:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <div class="wrap" id="wrap" role="dialog" aria-label="Manager profile">
@@ -1277,12 +1347,14 @@ function focus(z){
 
 // ---- charts
 const X=(n,VW,l,r)=>w=>l+(w-1)/(n-1)*(VW-l-r);
-function chartPts(){const VW=640,VH=300,l=50,r=14,t=14,b=40,n=D.weeks||WEEKS,x=X(WEEKS,VW,l,r),ws=[...Array(WEEKS)].map((_,i)=>i+1);
+function chartPts(){const AN=(NOTES[D.name]||{}).ann||[],VW=640,VH=AN.length?350:300,l=50,r=14,t=AN.length?70:14,b=40,n=D.weeks||WEEKS,x=X(WEEKS,VW,l,r),ws=[...Array(WEEKS)].map((_,i)=>i+1);
   const lo=Math.min(...D.g.map(g=>g.s),...ws.map(w=>D.wk[w].mean-D.wk[w].sd))-5,hi=Math.max(...D.g.map(g=>g.s),...ws.map(w=>D.wk[w].mean+D.wk[w].sd))+5,y=v=>t+(hi-v)/(hi-lo)*(VH-t-b);
   let o='';for(let v=Math.ceil(lo/20)*20;v<=hi;v+=20)o+=`<line class="gr" x1="${l}" x2="${VW-r}" y1="${y(v)}" y2="${y(v)}"/><text x="${l-8}" y="${y(v)+7}" text-anchor="end">${v}</text>`;
   o+=`<polygon fill="var(--acc)" opacity=".12" points="${ws.map(w=>`${x(w)},${y(D.wk[w].mean+D.wk[w].sd)}`).join(' ')} ${ws.slice().reverse().map(w=>`${x(w)},${y(D.wk[w].mean-D.wk[w].sd)}`).join(' ')}"/>`;
   o+=`<polyline fill="none" stroke="var(--mute)" stroke-width="2.5" stroke-dasharray="7 6" points="${ws.map(w=>`${x(w)},${y(D.wk[w].mean)}`).join(' ')}"/>`;
   o+=`<polyline fill="none" stroke="var(--acc)" stroke-width="4" points="${D.g.map(g=>`${x(g.w)},${y(g.s)}`).join(' ')}"/>`;
+  AN.forEach(([w,lab],i)=>{const g=D.g.find(q=>q.w===w);if(!g)return;const ly=i%2?52:24,px=x(w),tw=lab.length*10+22,lx=Math.max(l,Math.min(VW-r-tw,px-tw/2));
+    o+=`<line x1="${px}" x2="${px}" y1="${ly+8}" y2="${y(g.s)-9}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/><rect x="${lx}" y="${ly-18}" width="${tw}" height="28" rx="14" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/><text class="an" x="${lx+tw/2}" y="${ly+3}" text-anchor="middle">${esc(lab)}</text>`});
   o+=D.g.map(g=>`<circle cx="${x(g.w)}" cy="${y(g.s)}" r="7" fill="${g.won?'var(--acc)':'var(--card)'}" stroke="var(--acc)" stroke-width="3"><title>Week ${g.w}: ${f2(g.s)} vs ${esc(g.o)} ${f2(g.os)} (${g.won?'W':'L'})</title></circle>`).join('');
   for(let w=1;w<=WEEKS;w++)if(w%2||w===WEEKS)o+=`<text x="${x(w)}" y="${VH-10}" text-anchor="middle">${w}</text>`;
   return `<svg class="ch" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Points by week against the league average">${o}</svg>`}
@@ -1302,6 +1374,7 @@ function chartIQ(){const VW=640,VH=240,l=44,r=10,t=26,b=36,n=D.iq.length,step=(V
   return `<svg class="ch" viewBox="0 0 ${VW} ${VH}" role="img" aria-label="Lineup IQ by week">${o}</svg>`}
 
 // ---- sections
+const ins=k=>{const t=(NOTES[D.name]||{})[k];return t?`<p class="ins">${esc(t)}</p>`:''};
 const tile=(a,b,c)=>`<div class="tile"><span>${a}</span><b>${b}</b><small>${c}</small></div>`;
 const op=n=>`<a class="op" href="#m-${slug(n)}">${esc(n)}</a>`;
 const tags=g=>[g.blowW&&'<span class="tg">Blowout</span>',g.blowL&&'<span class="tg bad">Blown out</span>',g.mickey&&'<span class="tg">Mickey Mouse</span>',g.boom&&'<span class="tg">Boom</span>',g.bust&&'<span class="tg bad">Bust</span>'].filter(Boolean).join('');
@@ -1325,10 +1398,10 @@ const C={
  locker:()=>`${D.ast?`<div class="ast"><b>The Asterisk*</b><br>${esc(D.ast)}</div>`:''}<div class="tiles">${D.role?tile('Role',esc(D.role),'Runs the league'):''}${tile('Status',esc(D.status),`${ord(D.seed)} in the standings`)}${tile('Record',`${D.w}–${D.l}`,`Through Week ${WEEKS}`)}${tile('Moves',D.act[0],`${D.act[1]} trade${D.act[1]===1?'':'s'}`)}</div><p class="muted">This is ${esc(D.first)}'s end zone, where the drive starts. Use › to drive up the field one section at a time.</p>`,
  log:()=>`<table><thead><tr><th>Wk</th><th>Opponent</th><th class="num">Score</th><th></th></tr></thead><tbody>${D.g.map(g=>`<tr><td>${g.w}</td><td>${op(g.o)}<br>${tags(g)}</td><td class="num">${f2(g.s)}–${f2(g.os)}</td><td class="${g.won?'w':'l'}">${g.won?'W':'L'}</td></tr>`).join('')}</tbody></table>
   <h3>Head to head</h3><table><thead><tr><th>Opponent</th><th class="num">Record</th><th class="num">Avg margin</th></tr></thead><tbody>${Object.entries(D.h2h).sort((a,b)=>(b[1].w-b[1].l)-(a[1].w-a[1].l)||a[0].localeCompare(b[0])).map(([o,r])=>{const am=(r.pf-r.pa)/(r.w+r.l);return `<tr><td>${op(o)}</td><td class="num">${r.w}–${r.l}</td><td class="num">${am>0?'+':''}${f2(am)}</td></tr>`}).join('')}</tbody></table>`,
- charts:()=>`<h3>Boom or bust, week by week</h3><p class="muted">Purple line is ${esc(D.first)}; dashed is the league average, shaded is the normal range (±1 SD). Filled dot = win, hollow = loss.</p>${chartPts()}<h3>Points above or below the league average</h3><p class="muted">How far ${esc(D.first)}'s score landed from that week's league average.</p>${chartDiff()}<h3>Standings, week by week</h3><p class="muted">Where ${esc(D.first)} ranked after each week. Above the dashed line is a playoff spot (top 8).</p>${chartRank()}`,
+ charts:()=>`<h3>Boom or bust, week by week</h3><p class="muted">Purple line is ${esc(D.first)}; dashed is the league average, shaded is the normal range (±1 SD). Filled dot = win, hollow = loss.</p>${chartPts()}${ins('pts')}<h3>Points above or below the league average</h3><p class="muted">How far ${esc(D.first)}'s score landed from that week's league average.</p>${chartDiff()}${ins('diff')}<h3>Standings, week by week</h3><p class="muted">Where ${esc(D.first)} ranked after each week. Above the dashed line is a playoff spot (top 8).</p>${chartRank()}${ins('rank')}`,
  mid:()=>`<div class="tiles">${tile('Record',`${D.w}–${D.l}`,`${ord(D.seed)} in the standings · ${esc(D.status)}`)}${tile('Points for',f2(D.pf),`${f2(D.pa)} against · ${ord(pfOrder.indexOf(D.name)+1)} in the league`)}${tile('Average',f2(D.avg),`${D.above} of ${D.g.length} weeks above league avg`)}${tile('Lineup IQ',D.iqAvg.toFixed(1),`${ord(D.iqRank)} in the league`)}</div><p>The football sits at ${esc(ballSpot)}. Every win moves it toward the opponent's end zone: a perfect season would score, a winless one would be pinned at the goal line.</p>`,
- adv:()=>`<div class="tiles">${tile('Std. deviation',f2(D.sd),D.sdRank===1?'Most consistent in the league':D.sdRank===NAMES.length?'Most volatile in the league':`${ord(D.sdRank)} most consistent`)}${tile('Season high',f2(D.hi.s),`Week ${D.hi.w} vs ${esc(D.hi.o.split(' ')[0])}`)}${tile('Season low',f2(D.lo.s),`Week ${D.lo.w} vs ${esc(D.lo.o.split(' ')[0])}`)}${tile('Boom weeks',D.boom,'1+ SD above the league that week')}${tile('Bust weeks',D.bust,'1+ SD below the league that week')}${tile('Blowout wins',D.blowW,`Won by ${BLOWOUT}+ · ${D.blowL} blowout loss${D.blowL===1?'':'es'}`)}${tile('Mickey Mouse wins',D.mickey,`Won while scoring ${MICKEY}+ below the league average`)}</div>`,
- iq:()=>`<div class="tiles">${tile('Lineup IQ',D.iqAvg.toFixed(1),`${ord(D.iqRank)} in the league`)}${tile('Sideline Points',D.side.toFixed(1),'Points left on the bench')}${tile('Coulda Won',D.cw,'Losses the perfect lineup would have won')}</div>${chartIQ()}
+ adv:()=>`<div class="tiles">${tile('Std. deviation',f2(D.sd),D.sdRank===1?'Most consistent in the league':D.sdRank===NAMES.length?'Most volatile in the league':`${ord(D.sdRank)} most consistent`)}${tile('Season high',f2(D.hi.s),`Week ${D.hi.w} vs ${esc(D.hi.o.split(' ')[0])}`)}${tile('Season low',f2(D.lo.s),`Week ${D.lo.w} vs ${esc(D.lo.o.split(' ')[0])}`)}${tile('Boom weeks',D.boom,'1+ SD above the league that week')}${tile('Bust weeks',D.bust,'1+ SD below the league that week')}${tile('Blowout wins',D.blowW,`Won by ${BLOWOUT}+ · ${D.blowL} blowout loss${D.blowL===1?'':'es'}`)}${tile('Mickey Mouse wins',D.mickey,`Won while scoring ${MICKEY}+ below the league average`)}</div>${FACTS[D.name]?`<div class="fact"><b>${esc(FACTS[D.name].title)}</b>${esc(FACTS[D.name].text)}</div>`:''}`,
+ iq:()=>`<div class="tiles">${tile('Lineup IQ',D.iqAvg.toFixed(1),`${ord(D.iqRank)} in the league`)}${tile('Sideline Points',D.side.toFixed(1),'Points left on the bench')}${tile('Coulda Won',D.cw,'Losses the perfect lineup would have won')}</div>${chartIQ()}${ins('iq')}
   <table><thead><tr><th>Wk</th><th class="num">IQ</th><th class="num">Sideline</th><th>What happened</th></tr></thead><tbody>${D.iq.map(v=>`<tr><td>${v[0]}</td><td class="num"><b>${v[1]}</b></td><td class="num">${v[7].toFixed(2)}</td><td>${v[8]?'<span class="tg bad">Coulda Won</span> ':''}${v[9]?'<span class="tg bad">Missed lineup</span> ':''}${esc(v[10])}</td></tr>`).join('')}</tbody></table><p class="muted"><a class="op" href="#lineupiq">How Lineup IQ is graded</a></p>`,
  trophy:()=>badges()
 };
