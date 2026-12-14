@@ -1,0 +1,53 @@
+name: Yahoo sync
+
+on:
+  schedule:
+    - cron: '13 17 * * 2'   # Tuesdays 9:13 AM Pacific (17:13 UTC), after Monday Night Football
+  workflow_dispatch:
+    inputs:
+      weeks:
+        description: 'Weeks to re-sync, e.g. 14 or 1-17 (blank = every finished week)'
+        required: false
+      debug:
+        description: 'Save raw Yahoo responses as a download (contains team names, so off by default)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: yahoo-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Pull league data from Yahoo
+        env:
+          YAHOO_CLIENT_ID: ${{ secrets.YAHOO_CLIENT_ID }}
+          YAHOO_CLIENT_SECRET: ${{ secrets.YAHOO_CLIENT_SECRET }}
+          YAHOO_REFRESH_TOKEN: ${{ secrets.YAHOO_REFRESH_TOKEN }}
+          WEEKS: ${{ github.event.inputs.weeks }}
+          RAW_DIR: ${{ runner.temp }}/yahoo-raw
+        run: python sync/yahoo_sync.py
+      - name: Keep raw responses for debugging (only when asked, 7 days)
+        if: always() && github.event.inputs.debug == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yahoo-raw
+          path: ${{ runner.temp }}/yahoo-raw
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Commit new data
+        run: |
+          git config user.name gliu10
+          git config user.email gliu10@users.noreply.github.com
+          git add data/yahoo
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Yahoo sync $(date -u +%Y-%m-%d)"
+          git push
