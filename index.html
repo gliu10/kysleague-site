@@ -106,6 +106,10 @@ nav a:hover{background:rgba(255,255,255,.12)}
 .plate .n{font-weight:800;font-size:17px}.plate .t{font-size:13px;opacity:.8}
 .plate.empty{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .plate.live{background:rgba(228,214,255,.12);color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.plates.solo{display:flex;justify-content:center}
+.plate.big{padding:clamp(22px,4vw,40px) clamp(36px,8vw,90px);border-radius:10px}
+.plate.big .y{font-size:clamp(56px,10vw,96px)}
+.plate.big .t{font-size:clamp(16px,2vw,20px);opacity:.95;margin-top:6px;letter-spacing:.04em}
 </style>
 <style>
 #feature{background:light-dark(#f6f2fd,#130e1f)}
@@ -153,7 +157,7 @@ nav a:hover{background:rgba(255,255,255,.12)}
     </article>
 
     <article class="art">
-      <h2>Fight. Fight. Fight.</h2>
+      <h2>Fight. Fight. Fight. A heartbreak for the ages</h2>
       <p class="dek">For 13 weeks, Montana Wells waited for his team to show up. The one night it did, it ran into the best game Kameron Relvas has played all year.</p>
       <p class="by">KYS League Insider · Dec 13, 2026</p>
       <div class="strip"><div><b>6–8</b><span>Final record</span></div><div><b>146.58</b><span>Week 14, his 2nd-best score</span></div><div><b>185.06</b><span>Week 4, the league's season high</span></div><div><b>1.26</b><span>Points from the playoffs</span></div></div>
@@ -601,7 +605,7 @@ html.plock,html.plock body{overflow:hidden}
 {
 const LEAGUE="KYS League";
 const FIRST_YEAR=2026;
-const champions=[]; // add {y:2026,n:"Name",t:"Team name"} after the title game
+const champions=[]; // add {y:2026,n:"Full name",t:"Short note, e.g. the final score"} after the title game. Never a team name.
 const awards={
   2026:{mvp:["TBD","Crowned after the championship"],wire:["TBD","The pickup that changed a season"],draft:["TBD","Voted on at season's end"],trade:["TBD","The deal nobody will let you forget"],active:["TBD","Most moves, most trades, most group-chat noise"]}
 };
@@ -814,7 +818,7 @@ const standings=[ // [name, W, L, points for, role]
   ["Sebastian Lantero",6,7,1543.72,"","Eliminated"],["Montana Wells",6,7,1408.18,"","Eliminated"],["Kameron Relvas",2,11,1374.56,"","Eliminated"],["Anthony Nimri",1,12,1295.44,"","Eliminated"]
 ];
 const news=[
-  {d:"Dec 13",tag:"Feature",h:"Fight. Fight. Fight.",p:"Montana Wells is eliminated after a 147.84–146.58 loss to Kameron, finishing 6–8. Read his statement and the story of his season at the top of the page."},
+  {d:"Dec 13",tag:"Feature",h:"Fight. Fight. Fight. A heartbreak for the ages",p:"Montana Wells is eliminated after a 147.84–146.58 loss to Kameron, finishing 6–8. Read his statement and the story of his season at the top of the page."},
   {d:"Dec 13",tag:"Last place",trash:1,h:"Case closed: Anthony finishes last",p:"Anthony's only way out was beating Ali while Kameron lost, which would have forced a best-of-3 series for last place. Ali won 135.20–123.88. Anthony finishes 1–13. No series, no appeal. The punishment is his."},
   {d:"Dec 13",tag:"Monday night",h:"The No. 1 seed comes down to Steelers–Jaguars",p:"Max is 10–4, but Lleyton has four players left Monday night. If they score 10.95 or more, Lleyton passes Max on points for and takes the top seed. And Gerald needs 19.45 from Jaylen Warren to steal a win from Noah."},
   {d:"Dec 9",tag:"Waivers",h:"Waiver Wednesday: the bubble goes shopping",p:"Ali did exactly what 32 moves on the season said he would, plugging his holes with Shedeur Sanders, Mark Andrews and the Bears defense. Montana spent $12 on Keenan Allen and Harrison Wallace III for one last push, Dilbar dropped $7 on Joe Mixon, and Sebastian added Devin Singletary for $5. Lleyton grabbed Darren Waller to cover McBride's bye, and even Kameron got in on it with Pat Bryant. Whether Shedeur gets the start with a playoff spot on the line is the most interesting lineup call of the week."},
@@ -977,10 +981,13 @@ $('navName').textContent=LEAGUE;$('footName').textContent=LEAGUE;$('title').text
 
 // Plaque
 const won=new Map(champions.map(c=>[c.y,c]));
-$('plates').innerHTML=Array.from({length:12},(_,i)=>{const y=FIRST_YEAR+i,c=won.get(y);
+// Only seasons played so far, plus the one being decided. Future plates appear as the league gets there.
+const lastYear=Math.max(FIRST_YEAR,...champions.map(c=>c.y))+(won.has(Math.max(FIRST_YEAR,...champions.map(c=>c.y)))?1:0);
+const plateYrs=Array.from({length:lastYear-FIRST_YEAR+1},(_,i)=>FIRST_YEAR+i);
+$('plates').classList.toggle('solo',plateYrs.length===1);
+$('plates').innerHTML=plateYrs.map(y=>{const c=won.get(y);
   if(c)return `<div class="plate"><div class="y">${y}</div><div class="n">${esc(c.n)}</div><div class="t">${esc(c.t)}</div></div>`;
-  if(i===0)return `<div class="plate live"><div class="y">${y}</div><div class="t">Being decided now</div></div>`;
-  return `<div class="plate empty"><div class="y">${y}</div><div class="t">Your name here</div></div>`}).join('');
+  return `<div class="plate live${plateYrs.length===1?' big':''}"><div class="y">${y}</div><div class="t">Being decided now</div></div>`}).join('');
 
 // Awards
 const yrs=Object.keys(awards).sort((a,b)=>b-a);let cur=yrs[0];
