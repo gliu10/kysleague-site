@@ -112,7 +112,12 @@ nav a:hover{background:rgba(255,255,255,.12)}
 .plate.big .t{font-size:clamp(16px,2vw,20px);opacity:.95;margin-top:6px;letter-spacing:.04em}
 </style>
 <style>
-#feature{background:light-dark(#f6f2fd,#130e1f)}
+#feature,.story{background:light-dark(#f6f2fd,#130e1f)}
+.story+#feature{border-top:1px solid var(--line)}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.toc a{color:#fff;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.toc a:hover{background:rgba(255,255,255,.24)}
+.art .ptab{margin:0 0 18px;font-size:15px}
 .fwrap{max-width:760px;margin:0 auto}
 .kicker{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:6px;background:var(--red);color:#fff;margin-bottom:12px}
 .tw{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px 12px;box-shadow:0 10px 30px light-dark(#3d0a8a18,#0006);margin:0 0 30px}
@@ -570,7 +575,50 @@ html.plock,html.plock body{overflow:hidden}
 </section>
 </div>
 <div id="insider" class="prof" hidden tabindex="-1" role="dialog" aria-label="KYS League Insider">
-<div class="phead"><div class="pin"><a class="pback" id="insback" href="#news">← Back to the league</a><div class="ptitle"><h1>KYS League Insider</h1></div><p class="psub">Stories from around the league</p></div></div>
+<div class="phead"><div class="pin"><a class="pback" id="insback" href="#news">← Back to the league</a><div class="ptitle"><h1>KYS League Insider</h1></div><p class="psub">Stories from around the league</p><p class="toc"><a href="#insider-anthony">Unlucky, bad, or both? Inside Anthony Nimri's 1–13</a><a href="#insider-montana">Fight. Fight. Fight. A heartbreak for the ages</a></p></div></div>
+<section class="band story" id="story-anthony">
+  <div class="wrap"><div class="fwrap">
+    <span class="kicker">Season review · Story</span>
+    <article class="art">
+      <h2>Unlucky, bad, or both? Inside Anthony Nimri's 1–13</h2>
+      <p class="dek">The worst season in KYS League history came 0.44 points from being even worse. We went through all 14 weeks to find out what happened.</p>
+      <p class="by">KYS League Insider · Dec 14, 2026</p>
+      <div class="strip"><div><b>1–13</b><span>Final record, last place</span></div><div><b>129.42</b><span>Opponents' average against him, the highest</span></div><div><b>5</b><span>Coulda Won losses, the most</span></div><div><b>0.44</b><span>Points from going 0–14</span></div></div>
+
+      <p>Anthony Nimri started 0–11. He didn't crack 110 points until Week 12, and when he finally did, it was 142.70 against Dilbar for the only win of his season. He finishes 1–13 with 1,419.32 points for, last in the league by more than 110.</p>
+      <p>The easy answer is that his team was bad. It was. But a 1–13 record usually takes more than one thing going wrong, so we asked the three questions every last-place team gets asked.</p>
+
+      <h3>Was he unlucky?</h3>
+      <p>Yes, more than anyone. His opponents averaged 129.42 points against him, the highest of any manager in the league. He drew the highest score of the week twice: Sebastian's 165.54 in Week 5 and Gerald's 137.70 in Week 9. In 9 of his 14 games, the team across from him finished top 4 in scoring that week.</p>
+      <p>Play Anthony against every team every week and he goes 50–104. That's still the worst all-play record in the league, but it works out to about four and a half wins, not one. In Weeks 2, 8 and 11 he outscored five teams and still lost.</p>
+
+      <h3>Can he set a lineup?</h3>
+      <p>This is where it hurts. Anthony has five Coulda Won losses, the most in the league: weeks where the best lineup from his own roster would have beaten his opponent's real score.</p>
+      <table class="stack ptab"><thead><tr><th>Week</th><th>Opponent</th><th class="num">Lost</th><th>Left on the bench</th></tr></thead><tbody>
+        <tr><td>Week 3</td><td>Ali</td><td class="num">91.72–105.54</td><td>Kenyon Sadiq, 23.5</td></tr>
+        <tr><td>Week 4</td><td>Noah</td><td class="num">100.48–112.02</td><td>Carnell Tate, 21.5</td></tr>
+        <tr><td>Week 6</td><td>Kameron</td><td class="num">107.84–111.16</td><td>Emeka Egbuka, 17.8</td></tr>
+        <tr><td>Week 13</td><td>Max</td><td class="num">113.18–116.24</td><td>Bryce Young, 20.2</td></tr>
+        <tr><td>Week 14</td><td>Ali</td><td class="num">123.88–135.20</td><td>Kaelon Black, 13.0</td></tr>
+      </tbody></table>
+      <p>His Lineup IQ for the season is 81.3, 10th in the league, and he left 227.6 points on the bench, second only to Max. Set the perfect lineup every week and Anthony finishes 6–8. That's the same record as Dilbar, Sebastian and Montana.</p>
+
+      <h3>Can he draft?</h3>
+      <p>He showed up to the draft with a pen and paper and a self-described Presti-level plan, then traded the 12th overall pick to Ali before it was made for a 3rd and a 6th: Tetairoa McMillan and Zach Charbonnet. His first pick of his own was Jeremiyah Love at the top of round 2, and Love has spent five of the last nine weeks out of his lineup, most recently on IR.</p>
+      <p>The trades didn't help. In September he sent Jalen Hurts, Blake Corum, Charbonnet and Garrett Wilson to Noah for Kenyon Sadiq, Jaxson Dart, Keaton Mitchell and Omarion Hampton, and Dart came over injured. Charbonnet went from Noah to Max and scored 26 to beat Anthony by 3.06 in Week 13. In November he sent Jordan Love to Montana for Bryce Young and Jadarian Price. Love scored 36.2 in his first week with Montana.</p>
+
+      <h3>The 0–14 that almost was</h3>
+      <p>The one win needed help too. In Week 12, Anthony beat Dilbar 142.70–134.44. Dilbar had DK Metcalf on his bench with 12.6 points and started Rashee Rice, who scored 3.9. Start Metcalf over Rice and Dilbar scores 143.14 and wins by 0.44.</p>
+      <p>That would have made Anthony 0–14, and the league's 0–14 rule is clear: go winless and you owe two punishment videos on top of last place. One lineup decision by somebody else saved him.</p>
+
+      <h3>The verdict</h3>
+      <p>All of the above. The roster was the weakest in the league, the schedule threw the toughest opponents at him, and his own lineups cost him five more games. Fix any one of those and he still probably misses the playoffs. Fix the lineups alone and he's 6–8 and out of last place.</p>
+
+      <p class="pull">Table for two.</p>
+      <p>Last place means a trip to the punishment menu. Anthony has already said to expect the dinner date with a doll, at a nice restaurant, full dinner, full commitment. Unless he changes his mind and takes the 12 punishment videos, that's the least we'll be seeing from him.</p>
+    </article>
+  </div></div>
+</section>
 <section class="band" id="feature">
   <div class="wrap"><div class="fwrap">
     <span class="kicker">Week 14 · Story</span>
@@ -840,7 +888,8 @@ const news=[
   {d:"Dec 14",tag:"Playoffs",h:"The bracket is set",p:"Three managers finished 10–4 and four finished 8–6, and points for sorted out every one of them. Lleyton is the No. 1 seed, Max No. 2 and Rey No. 3. Quarterfinals: Lleyton vs. Dilbar, Max vs. Ali, Rey vs. Noah and Gerald vs. Neemah.",link:"#this-week",lt:"Read the Week 15 preview"},
   {d:"Dec 14",tag:"Monday night",h:"Lleyton steals the No. 1 seed",p:"Lleyton needed 10.95 points from his four Monday night players to pass Max on points for. He got 40.00, led by Jakobi Meyers' 23.80, and beat Dilbar 155.04–117.54. Gerald's miracle didn't come: Jaylen Warren scored 9.40 of the 19.45 he needed, and Noah won 113.88–103.84."},
   {d:"Dec 14",tag:"Awards",h:"Six ballots still out",p:"Montana, Ali, Sebastian, Kameron, Noah and Anthony have voted. Max, Lleyton, Rey, Gerald, Neemah and Dilbar have until Wednesday at 11:59 PM.",link:"#awards",lt:"Vote now"},
-  {d:"Dec 13",tag:"Insider",h:"Fight. Fight. Fight. A heartbreak for the ages",p:"Montana Wells is eliminated after a 155.84–146.58 loss to Kameron, finishing 6–8. Read his statement and the story of his season.",link:"#insider",lt:"Read the story"},
+  {d:"Dec 14",tag:"Insider",h:"Unlucky, bad, or both? Inside Anthony Nimri's 1–13",p:"The worst season in league history came 0.44 points from going 0–14. Was it the luck, the lineups or the roster? We went through all 14 weeks.",link:"#insider-anthony",lt:"Read the story"},
+  {d:"Dec 13",tag:"Insider",h:"Fight. Fight. Fight. A heartbreak for the ages",p:"Montana Wells is eliminated after a 155.84–146.58 loss to Kameron, finishing 6–8. Read his statement and the story of his season.",link:"#insider-montana",lt:"Read the story"},
   {d:"Dec 13",tag:"Last place",trash:1,h:"Case closed: Anthony finishes last",p:"Anthony's only way out was beating Ali while Kameron lost, which would have forced a best-of-3 series for last place. Ali won 135.20–123.88. Anthony finishes 1–13. No series, no appeal. The punishment is his."},
   {d:"Season",tag:"Trade history",h:"The trade that happened twice",p:"On Sep 29 Dilbar and Ali swapped eight players, including CeeDee Lamb, James Cook and Lamar Jackson. One week later they ran it back: Lamb, Waddle, Dak and Croskey-Merritt went back to Ali, and Cook, Lamar and Rashee Rice went to Dilbar with Achane and Jaylen Wright thrown in."},
   {d:"Dec 8",tag:"Trade",trash:1,h:"Ali goes all in. Kameron goes… somewhere.",p:"Ali loads up for a playoff push, getting Quentin Johnston, Michael Penix, Chuba Hubbard and Jalen Coker from Kameron. Kameron, already eliminated, gets back Travis Kelce, Chase Brown, Cam Ward and Samaje Perine. In a league that turns keeper next year, that's the head-scratcher: Hubbard would have cost Kameron only a 7th-round pick to keep and Coker an 11th, while Brown carries a 2nd-round price tag with Perine breathing down his neck. Trading them away also cost Kameron the franchise-tag rights on both. The saving grace: Cam Ward and Perine were waiver pickups, so they keep at a 15th-round price that only climbs one round a year. A young, hungry Ward on that contract could make Kameron look smart for a long time."},
@@ -1103,21 +1152,23 @@ const fin14=[
 const done=[
  {n:"Sebastian Lantero",tag:"Season over · 6–8, 9th",h:"Sebastian Lantero: the wildest ride in the league",
   p:"Nobody was harder to predict. Sebastian finished with the league's highest standard deviation (32.85) and tied for the most boom weeks with five, including back-to-back 160s in Weeks 4 and 5 and 155.84 in Week 12. He also put up 66.02 in Week 2, the third-lowest score of the year. A four-game losing streak in Weeks 8–11 sank him to 10th, and two straight wins got him back within one game of a playoff spot.",
+  p3:"And then there were the injuries. Starters missed 24 weeks to injury on Sebastian's roster this season, the most in the league; Montana was next with 15. His first-round pick, Puka Nacua, missed two early games with a core muscle injury, then averaged 26.9 points over the next six before tearing up his knee on the last snap of Week 9 and having season-ending surgery. A.J. Brown sprained his ankle in Week 1 and went on IR, came back, then strained his hamstring in Week 10 and went back on IR. Caleb Williams scored 37.26 in Week 1, pulled his hamstring in Week 2 and missed three games. Kyren Williams, playing through a toe injury, lost the lead role to Blake Corum and went from 36.7 in Week 4 to 3.5 on the bench by Week 14. And D'Andre Swift's knee kept him out of the one game Sebastian had to win.",
   p2:"Week 14 was win-and-in: Dilbar lost, so 7–7 would have taken the No. 8 seed. Instead he started D'Andre Swift, who had been ruled out with a knee injury, and scored 80.76. Even his perfect lineup, 97.28, would have come up short of Rey's 101.46. And the one that got away: he sent Jaylen Warren to Gerald for Stefon Diggs, and Warren scored 36.8 in his first week with Gerald.",
   net:"Next up is a keeper offseason with three starting quarterbacks on the roster: C.J. Stroud, Caleb Williams and Matthew Stafford."},
  {n:"Montana Wells",tag:"Season over · 6–8, 10th",h:"Montana Wells: Fight. Fight. Fight.",
   p:"Montana put up the highest score of the season (185.06 in Week 4), started five different quarterbacks and finally found one in Jordan Love. He needed a win in Week 14 and got his second-best score of the year, 146.58. Kameron got his best.",
-  link:"#insider",lt:"Read his statement and the full story"},
+  link:"#insider-montana",lt:"Read his statement and the full story"},
  {n:"Kameron Relvas",tag:"Spoiler · 3–11, 11th",h:"Kameron Relvas plays spoiler",
   p:"Eliminated weeks ago, Kameron still had the last word. His 155.84, his best score of the season, beat Montana 155.84–146.58 and knocked him out of the playoffs. It snapped a seven-game losing streak, and the players he got back from Ali at the deadline did the damage: Travis Kelce (23.00), Cam Ward (21.54) and Chase Brown (21.00). His Lineup IQ that week: 99."},
  {n:"Anthony Nimri",tag:"Last place · 1–13",h:"Anthony Nimri: the punishment is his",
-  p:"Anthony finishes last at 1–13. His final game was his second-best score of the year, 123.88, and Ali still won by 11.32. The cruelest part: Kaelon Black scored 13.00 on his bench, enough to win if he'd started over Audric Estime (0.80)."}
+  p:"Anthony finishes last at 1–13. His final game was his second-best score of the year, 123.88, and Ali still won by 11.32. The cruelest part: Kaelon Black scored 13.00 on his bench, enough to win if he'd started over Audric Estime (0.80). He's already said to expect the doll date.",
+  link:"#insider-anthony",lt:"Unlucky, bad, or both? Read the full story"}
 ];
 $('mus').innerHTML=`<article class="mu proj"><span class="tag">Playoff picture</span><h3>The seeds are locked</h3><p>Three managers finished 10–4 and four finished 8–6. Points for broke every tie. Neemah's 1.74-point edge over Noah for the 5 seed is the only one close enough for Thursday's stat corrections to matter.</p><div class="pr">${standings.slice(0,8).map((r,i)=>`<div><b>${i+1}. ${esc(r[0])}</b>${r[1]}-${r[2]} · ${r[3].toFixed(2)} PF</div>`).join('')}</div><p class="brh">Quarterfinals: 1 vs 8, 4 vs 5, 2 vs 7, 3 vs 6. Semifinals are Week 16 and the championship is Week 17.</p></article>`
  +qf.map(qcard).join('')
  +`<h2 class="wkh">Week 14 final</h2><article class="mu res"><ol>${fin14.map(r=>`<li><div class="sc"><b>${L(r[0])} ${r[1].toFixed(2)}</b><span>${L(r[2])} ${r[3].toFixed(2)}</span></div><p>${esc(r[4])}</p></li>`).join('')}</ol></article>`
  +`<h2 class="wkh">Seasons in review</h2>`
- +done.map(d=>`<article class="mu out"><span class="tag">${esc(d.tag)}</span><h3>${L(d.n)}</h3><p><b>${esc(d.h.split(': ').slice(1).join(': ')||d.h)}</b></p><p>${esc(d.p)}</p>${d.p2?`<p>${esc(d.p2)}</p>`:''}${d.net?`<div class="net"><b>What's next</b>${esc(d.net)}</div>`:''}${d.link?`<p><a class="ml" href="${d.link}">${esc(d.lt)} →</a></p>`:''}</article>`).join('');
+ +done.map(d=>`<article class="mu out"><span class="tag">${esc(d.tag)}</span><h3>${L(d.n)}</h3><p><b>${esc(d.h.split(': ').slice(1).join(': ')||d.h)}</b></p><p>${esc(d.p)}</p>${d.p3?`<div class="al"><b>The injury curse</b>${esc(d.p3)}</div>`:''}${d.p2?`<p>${esc(d.p2)}</p>`:''}${d.net?`<div class="net"><b>What's next</b>${esc(d.net)}</div>`:''}${d.link?`<p><a class="ml" href="${d.link}">${esc(d.lt)} →</a></p>`:''}</article>`).join('');
 
 // All-time stats: add moves and trades as "Name":[moves,trades]
 const activity={"Max Potter":[33,2],"Lleyton Okada Lorenzo":[33,3],"Rey Avila":[2,1],"Gerald Liu":[22,1],"Noah Potter":[66,6],"Neemah Shahidi":[13,1],"Ali Abukishk":[32,9],"Dilbar Dhaliwal":[29,3],"Sebastian Lantero":[23,1],"Montana Wells":[37,4],"Kameron Relvas":[5,1],"Anthony Nimri":[28,4]};
@@ -1277,12 +1328,12 @@ $('tabIQ').addEventListener('click',()=>{history.replaceState(null,'','#lineupiq
 let openField=()=>{},closeField=()=>{};
 function route(){
   const h=location.hash.slice(1),n=h.startsWith('m-')&&NAMES.find(x=>h==='m-'+slug(x)||h.startsWith('m-'+slug(x)+'-')),zone=n&&h.slice(2+slug(n).length+1);
-  const prevH=curH;curH=h;const isIns=h==='insider'||h==='feature';
+  const prevH=curH;curH=h;const isIns=h==='feature'||h.startsWith('insider');
   wk.hidden=h!=='this-week';ins.hidden=!isIns;
   if(n){openField(n,zone);document.documentElement.classList.add('plock')}
   else{closeField();prof.hidden=true;
     if(h==='this-week'){$('wkback').href=back;document.documentElement.classList.add('plock');wk.scrollTop=0;wk.focus()}
-    else if(isIns){$('insback').href=prevH&&prevH!=='insider'&&prevH!=='feature'?'#'+prevH:back;document.documentElement.classList.add('plock');ins.scrollTop=0;ins.focus()}
+    else if(isIns){$('insback').href=prevH&&!prevH.startsWith('insider')&&prevH!=='feature'?'#'+prevH:back;document.documentElement.classList.add('plock');const tg=h==='insider-anthony'?'story-anthony':(h==='insider-montana'||h==='feature')?'feature':'';ins.scrollTop=0;if(tg)ins.scrollTop=$(tg).offsetTop;ins.focus({preventScroll:true})}
     else{document.documentElement.classList.remove('plock');if(h)back='#'+h;
       if(h==='stats'||h==='lineupiq'){statsTab(h==='lineupiq');$('stats').scrollIntoView()}}}
 }
@@ -1358,6 +1409,7 @@ const NOTES={
  iq:"The lineups were mostly fine: a 99 in Week 2 and a 97 in Week 7. But Week 14 was a Coulda Won, with Kaelon Black's 13.0 on the bench."}
 };
 const FACTS={
+"Sebastian Lantero":{title:'The Injury Curse',text:"Nobody got hit harder. By our count, starters missed 24 weeks to injury on Sebastian's roster, the most in the league (Montana was next with 15). Puka Nacua, his first-round pick, missed two early games, averaged 26.9 over the next six, then hurt his knee on the final snap of Week 9 and had season-ending surgery. A.J. Brown went on IR twice: an ankle in Week 1, then a hamstring in Week 10. Caleb Williams pulled his hamstring in Week 2 and missed three games. Kyren Williams lost his job to Blake Corum while playing through a toe injury. And D'Andre Swift's knee kept him out of the Week 14 must-win."},
 "Rey Avila":{title:'The Monday Night Curse',text:"Twice this season, a player on Rey's opponent went down in the first quarter of Monday Night Football, and both injuries were season-ending. Week 2: Noah's QB Jaxson Dart hurt his knee on the Giants' first drive and finished with 0.80, and Noah lost 126.22–107.60. Week 6: Lleyton's Terry McLaurin tore his patellar tendon on the Commanders' first-quarter drive and finished with 3.70, and Rey's 80.50 beat Lleyton's 74.80. That's his Mickey Mouse win."}
 };
 // ---- The Field: manager profiles as a football field with a zooming camera
@@ -1547,9 +1599,9 @@ function badges(){
   if(D.boom>=4)b.push([String(D.boom),`${D.boom} boom weeks`,'1+ SD above the league']);
   return `<div class="badges">${b.map(x=>`<div class="badge"><i>${x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}</div>`;
 }
-const STORY={"Montana Wells":{k:'Week 14 · Story',h:'Fight. Fight. Fight. A heartbreak for the ages',href:'#insider'}};
+const STORY={"Montana Wells":{k:'Week 14 · Story',h:'Fight. Fight. Fight. A heartbreak for the ages',href:'#insider-montana',d:'His statement and the story of his season, from the KYS League Insider.'},"Anthony Nimri":{k:'Season review · Story',h:'Unlucky, bad, or both? Inside Anthony Nimri\'s 1–13',href:'#insider-anthony',d:'Bad luck, bad lineups or a bad roster? The KYS League Insider went through all 14 weeks.'}};
 const C={
- locker:()=>`${STORY[D.name]?`<div class="fact"><b>${esc(STORY[D.name].k)}</b><a class="op" href="${STORY[D.name].href}">${esc(STORY[D.name].h)} →</a><br>His statement and the story of his season, from the KYS League Insider.</div>`:''}${D.ast?`<div class="ast"><b>The Asterisk*</b><br>${esc(D.ast)}</div>`:''}<div class="tiles">${D.role?tile('Role',esc(D.role),'Runs the league'):''}${tile('Status',esc(D.status),`${ord(D.seed)} in the standings`)}${tile('Record',`${D.w}–${D.l}`,`Through Week ${WEEKS}`)}${tile('Moves',D.act[0],`${D.act[1]} trade${D.act[1]===1?'':'s'}`)}</div><p class="muted">This is ${esc(D.first)}'s end zone, where the drive starts. Use › to drive up the field one section at a time.</p>`,
+ locker:()=>`${STORY[D.name]?`<div class="fact"><b>${esc(STORY[D.name].k)}</b><a class="op" href="${STORY[D.name].href}">${esc(STORY[D.name].h)} →</a><br>${esc(STORY[D.name].d)}</div>`:''}${D.ast?`<div class="ast"><b>The Asterisk*</b><br>${esc(D.ast)}</div>`:''}<div class="tiles">${D.role?tile('Role',esc(D.role),'Runs the league'):''}${tile('Status',esc(D.status),`${ord(D.seed)} in the standings`)}${tile('Record',`${D.w}–${D.l}`,`Through Week ${WEEKS}`)}${tile('Moves',D.act[0],`${D.act[1]} trade${D.act[1]===1?'':'s'}`)}</div><p class="muted">This is ${esc(D.first)}'s end zone, where the drive starts. Use › to drive up the field one section at a time.</p>`,
  log:()=>`<table><thead><tr><th>Wk</th><th>Opponent</th><th class="num">Score</th><th></th></tr></thead><tbody>${D.g.map(g=>`<tr><td>${g.w}</td><td>${op(g.o)}<br>${tags(g)}</td><td class="num">${f2(g.s)}–${f2(g.os)}</td><td class="${g.won?'w':'l'}">${g.won?'W':'L'}</td></tr>`).join('')}</tbody></table>
   <h3>Head to head</h3><table><thead><tr><th>Opponent</th><th class="num">Record</th><th class="num">Avg margin</th></tr></thead><tbody>${Object.entries(D.h2h).sort((a,b)=>(b[1].w-b[1].l)-(a[1].w-a[1].l)||a[0].localeCompare(b[0])).map(([o,r])=>{const am=(r.pf-r.pa)/(r.w+r.l);return `<tr><td>${op(o)}</td><td class="num">${r.w}–${r.l}</td><td class="num">${am>0?'+':''}${f2(am)}</td></tr>`}).join('')}</tbody></table>`,
  charts:()=>`<h3>Boom or bust, week by week</h3><p class="muted">Purple line is ${esc(D.first)}; dashed is the league average, shaded is the normal range (±1 SD). Filled dot = win, hollow = loss.</p>${chartPts()}${ins('pts')}<h3>Points above or below the league average</h3><p class="muted">How far ${esc(D.first)}'s score landed from that week's league average.</p>${chartDiff()}${ins('diff')}<h3>Standings, week by week</h3><p class="muted">Where ${esc(D.first)} ranked after each week. Above the dashed line is a playoff spot (top 8).</p>${chartRank()}${ins('rank')}`,
