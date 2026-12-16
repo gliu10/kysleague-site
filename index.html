@@ -179,7 +179,7 @@ nav a:hover{background:rgba(255,255,255,.12)}
   <div class="wrap">
     <h2>Season awards</h2>
     <a class="vote" href="https://docs.google.com/forms/d/e/1FAIpQLSd82RX-q_kTFAWZqiMOOibOszjl9qlm3QfZ1S0f5KJzDvdDNA/viewform?usp=header" target="_blank" rel="noopener"><span class="live">Voting is live</span><span class="vt2">Cast your 2026 awards ballot</span><span class="dl">Closes Wed 12/16, 11:59 PM</span><span class="go2">Vote →</span></a>
-    <p class="voted"><b>Voted:</b> Montana Wells, Ali Abukishk, Sebastian Lantero, Kameron Relvas, Noah Potter and Anthony Nimri.<br><b>Still waiting on:</b> Max Potter, Lleyton Okada Lorenzo, Rey Avila, Gerald Liu, Neemah Shahidi and Dilbar Dhaliwal. If that's you, you have until Wednesday at 11:59 PM.</p>
+    <p class="voted"><b>Voted:</b> Montana Wells, Ali Abukishk, Sebastian Lantero, Kameron Relvas, Noah Potter, Anthony Nimri, Lleyton Okada Lorenzo, Gerald Liu and Neemah Shahidi.<br><b>Still waiting on:</b> Rey Avila, Max Potter and Dilbar Dhaliwal. Voting closes tonight at 11:59 PM.</p>
     <div class="years" id="years" role="group" aria-label="Pick a season"></div>
     <div class="awards" id="awardGrid"></div>
   </div>
@@ -885,9 +885,11 @@ const standings=[ // [name, W, L, points for, role, status]
   ["Sebastian Lantero",6,8,1624.48,"","Eliminated"],["Montana Wells",6,8,1554.76,"","Eliminated"],["Kameron Relvas",3,11,1530.40,"","Eliminated"],["Anthony Nimri",1,13,1419.32,"","Last place"]
 ];
 const news=[
+  {d:"Dec 16",tag:"Breaking",h:"Bucky Irving retires, and Dilbar loses half his backfield",p:"Two days after Dilbar backed into the No. 8 seed, his RB2 walked away from football. Bucky Irving announced his retirement Wednesday morning at 24, in the middle of the best season of his career. Dilbar still has James Cook III, plus Sean Tucker, the Bucs back most likely to take over Irving's carries. Now he has to beat the No. 1 seed without him.",link:"#this-week",lt:"Read the quarterfinal preview"},
+  {d:"Dec 16",tag:"Awards",h:"Three ballots still out",p:"Rey, Max and Dilbar haven't voted. Voting closes tonight at 11:59 PM.",link:"#awards",lt:"Vote now"},
+  {d:"Dec 16",tag:"Waivers",h:"Playoff waivers: insurance, defenses and a $3 quarterback",p:"Neemah spent $7 on Anthony Richardson Sr. as Mahomes insurance, dropping Alvin Kamara, and $5 on the Packers defense. Max grabbed the Bengals defense ($4) for the Carolina game and Cade Otton ($3). Dilbar added Baker Mayfield ($3) and cut Kyle Pitts Sr. Ali swapped Mark Andrews for J. Johnson and the Bears defense for the Commanders. Rey, true to form, did nothing."},
   {d:"Dec 14",tag:"Playoffs",h:"The bracket is set",p:"Three managers finished 10–4 and four finished 8–6, and points for sorted out every one of them. Lleyton is the No. 1 seed, Max No. 2 and Rey No. 3. Quarterfinals: Lleyton vs. Dilbar, Max vs. Ali, Rey vs. Noah and Gerald vs. Neemah.",link:"#this-week",lt:"Read the Week 15 preview"},
   {d:"Dec 14",tag:"Monday night",h:"Lleyton steals the No. 1 seed",p:"Lleyton needed 10.95 points from his four Monday night players to pass Max on points for. He got 40.00, led by Jakobi Meyers' 23.80, and beat Dilbar 155.04–117.54. Gerald's miracle didn't come: Jaylen Warren scored 9.40 of the 19.45 he needed, and Noah won 113.88–103.84."},
-  {d:"Dec 14",tag:"Awards",h:"Six ballots still out",p:"Montana, Ali, Sebastian, Kameron, Noah and Anthony have voted. Max, Lleyton, Rey, Gerald, Neemah and Dilbar have until Wednesday at 11:59 PM.",link:"#awards",lt:"Vote now"},
   {d:"Dec 14",tag:"Insider",h:"Unlucky, bad, or both? Inside Anthony Nimri's 1–13",p:"The worst season in league history came 0.44 points from going 0–14. Was it the luck, the lineups or the roster? We went through all 14 weeks.",link:"#insider-anthony",lt:"Read the story"},
   {d:"Dec 13",tag:"Insider",h:"Fight. Fight. Fight. A heartbreak for the ages",p:"Montana Wells is eliminated after a 155.84–146.58 loss to Kameron, finishing 6–8. Read his statement and the story of his season.",link:"#insider-montana",lt:"Read the story"},
   {d:"Dec 13",tag:"Last place",trash:1,h:"Case closed: Anthony finishes last",p:"Anthony's only way out was beating Ali while Kameron lost, which would have forced a best-of-3 series for last place. Ali won 135.20–123.88. Anthony finishes 1–13. No series, no appeal. The punishment is his."},
@@ -1108,10 +1110,10 @@ const qf=[
   p:"These two just played. Lleyton won Week 14 by 37.50 without his best player, and he's 2–0 against Dilbar after escaping by 1.32 in Week 3. He's also won five straight, the longest active streak in the league.",
   ser:"Lleyton leads 2–0 · Week 3: 112.96–111.64 · Week 14: 155.04–117.54",
   wa:"Josh Allen (36.14 last week), Jameson Williams (31.50) and Trey McBride, back from his bye",
-  wb:"James Cook III (26.70) and Bucky Irving, maybe the best running back pair in the league, plus Justin Jefferson",
-  wait:"Jahmyr Gibbs (ankle). Detroit sat him in Week 14 with the stated goal of having him ready for Minnesota, and the early word is optimistic, but he hasn't been cleared yet.",
+  wb:"James Cook III (26.70), Justin Jefferson, and new pickup Baker Mayfield ($3) as a possible answer at quarterback",
+  wait:"Jahmyr Gibbs (ankle). Detroit sat him in Week 14 with the stated goal of having him ready for Minnesota, and the early word is optimistic, but he hasn't been cleared yet. For Dilbar, it's worse than an injury: Bucky Irving announced his retirement Wednesday morning, effective immediately, at 24.",
   twist:"This one runs through two NFL games. Saturday's Bears–Bills game has Allen and Kyle Monangai for Lleyton against Cook and Khalil Shakir for Dilbar. Sunday night's Lions–Vikings game has Gibbs and Jameson Williams against Jefferson, Kirk Cousins and the Vikings defense.",
-  net:"Dilbar's running backs have never been the problem. Everything else has: Cousins scored 6.54 last week, his tight ends (Tyler Warren 6.40, Kyle Pitts Sr. 6.80) have been a hole all year, and outside Jefferson his receivers come and go. If those spots finally show up, the 8 seed can steal one. If Gibbs plays, Lleyton has his whole roster back for the first time in weeks."},
+  net:"Running back was supposed to be the one spot Dilbar never had to worry about. Then Bucky Irving walked away two days after Dilbar clinched. Cook is still there, and Dilbar already rosters Sean Tucker, the Bucs back most likely to inherit Irving's work against the Saints. Everything else is the same old question: Kirk Cousins scored 6.54 last week, so Dilbar grabbed Baker Mayfield for $3 and cut Kyle Pitts Sr., leaving Tyler Warren alone at tight end. If Gibbs plays, Lleyton has his whole roster back for the first time in weeks."},
  {a:"Max Potter",b:"Ali Abukishk",tag:"Quarterfinal · 2 vs 7",
   h:"Max's running back puzzle vs. Ali at full strength",
   p:"Max lost the No. 1 seed on points for after his worst score of the season, 88.68, and he's averaged 97.29 over the last four weeks, the lowest of any playoff team. The lineup was the bigger problem: Tony Pollard scored 24.80 on his bench while Saquon Barkley gave him 6.10 at flex, and his Week 14 Lineup IQ of 61 was the second-lowest in the league.",
@@ -1119,7 +1121,7 @@ const qf=[
   wa:"Joe Burrow and Tee Higgins at Carolina, Zach Charbonnet, and whichever of Pollard, Barkley and Kenneth Walker III he starts",
   wb:"Chuba Hubbard (39.50 last week), Jalen Coker, and CeeDee Lamb and Dak Prescott back from the Cowboys' bye",
   wait:"Davante Adams (hamstring) is still on IR for Max, and the Rams haven't opened his practice window, so he won't play this week. For Ali, Lamb has been nursing an ankle but is expected to play.",
-  twist:"Bengals at Panthers is the swing game: Max's Burrow and Higgins on one side, Ali's Hubbard and Coker on the other.",
+  twist:"Bengals at Panthers is the swing game, and Max doubled down on it: he spent $4 on the Bengals defense to go with Burrow and Higgins, against Ali's Hubbard and Coker. Max also added Cade Otton ($3) behind George Kittle. Ali swapped tight ends, cutting Mark Andrews (1.90 last week) for J. Johnson, and traded the Bears defense for the Commanders.",
   net:"Max has four running backs for three spots and has struggled all year to pick the right ones: Pollard's 36.5 sat on his bench in Week 7, Barkley's 23.8 in Week 13 and Pollard's 24.8 in Week 14. Ali just scored 135.20 with his two biggest stars on bye, and now he gets them back. He's the lower seed, but he might have the better roster. His one big call: Dak, or Shedeur Sanders (15.70 last week)."},
  {a:"Rey Avila",b:"Noah Potter",tag:"Quarterfinal · 3 vs 6",
   h:"Is Rey for real?",
@@ -1129,7 +1131,7 @@ const qf=[
   wb:"Christian McCaffrey, Chris Olave (27.60 last week) and Parker Washington's return",
   wait:"Parker Washington (shoulder) for Noah: the hope and expectation in Jacksonville is that he's back Sunday at Houston after missing three games. Rey is still without Drake Maye, so Bo Nix (18.16 last week) is his quarterback.",
   twist:"Noah's first call comes before anyone else in the league plays. Brock Purdy started over Justin Herbert last week, and Herbert scored 33.58 on the bench. They face each other Thursday night, 49ers at Chargers. On Sunday, Rey's Woody Marks and the Texans host Washington and the Jaguars.",
-  net:"Noah has the higher average (122.80 to 113.72) and the deeper roster, but he's 0–2 against Rey. Rey's path is simple: Chase can win a week by himself, and Carolina is the matchup to do it. Just don't expect help from the waiver wire. Rey has made two moves all season."},
+  net:"Noah has the higher average (122.80 to 113.72) and the deeper roster, but he's 0–2 against Rey. Rey's path is simple: Chase can win a week by himself, and Carolina is the matchup to do it. Just don't expect help from the waiver wire. Tucker Kraft was carted off in Week 14, and Rey made no moves this week, leaving Dalton Kincaid at tight end. That's two moves all season."},
  {a:"Gerald Liu",b:"Neemah Shahidi",tag:"Quarterfinal · 4 vs 5",
   h:"The highest floor in the league vs. a quarterback question",
   p:"Gerald finished first in points for (1,755.14) and never had a bust week, but Week 14 was his lowest score of the year and a Coulda Won: Ja'Kobi Lane scored 11.00 on his bench while DeVonta Smith put up a zero in the Eagles' shutout. Neemah won the only meeting, 148.66–118.06 in Week 10, when George Pickens scored 43.5.",
@@ -1138,7 +1140,7 @@ const qf=[
   wb:"Jaxon Smith-Njigba (42.10 last week), George Pickens back from his bye, and Patrick Mahomes",
   wait:"Patrick Mahomes (hamstring) says he'll be ready for Monday night against New England. Quinshon Judkins is still in the concussion protocol.",
   twist:"Saturday's Seahawks–Eagles game puts Smith-Njigba against Gerald's DeVonta Smith. Goff plays Sunday night at Minnesota. Mahomes goes last, Monday night, so both sides will know exactly what he needs to do.",
-  net:"Without Judkins, Neemah's backfield is Jordan Mason and Alvin Kamara (1.50 last week). Expect him to shop: he has $28 of FAAB left, though Gerald has more to spend. If Mahomes is limited, Neemah needs his receivers to carry him again."}
+  net:"Neemah went shopping, as expected. He spent $7 on Anthony Richardson Sr. as Mahomes insurance and cut Alvin Kamara (1.50 last week), then spent $5 to swap the Panthers defense for the Packers. That leaves him $16 of FAAB, and Jordan Mason as his only healthy running back until Judkins clears protocol. If Mahomes is limited, Neemah needs his receivers to carry him again."}
 ];
 const qcard=m=>{const A=rec[m.a],B=rec[m.b];return `<article class="mu hot"><span class="tag">${esc(m.tag)}</span><div class="sides"><div class="side"><strong>${L(m.a)}</strong><small>No. ${A.seed} · ${A.w}-${A.l}</small></div><span class="vsb">vs</span><div class="side r"><strong>${L(m.b)}</strong><small>No. ${B.seed} · ${B.w}-${B.l}</small></div></div><div class="ser">${esc(m.ser)}</div><h3>${esc(m.h)}</h3><p>${esc(m.p)}</p><div class="watch"><div><b>Watch for ${esc(m.a.split(' ')[0])}</b>${esc(m.wa)}</div><div><b>Watch for ${esc(m.b.split(' ')[0])}</b>${esc(m.wb)}</div></div><div class="al"><b>Injury watch</b>${esc(m.wait)}</div><p>${esc(m.twist)}</p><div class="net"><b>The outlook</b>${esc(m.net)}</div></article>`};
 const fin14=[
