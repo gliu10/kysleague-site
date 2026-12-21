@@ -89,6 +89,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 // [name, W, L, PF, PA, moves, trades, status, player, clip]
 const M = [
@@ -127,6 +128,7 @@ scene.fog = new THREE.FogExp2(0x060605, 0.006);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 scene.environmentIntensity = 0.55;
+new RGBELoader().load('models/monochrome_studio_02_1k.hdr',hdr=>{hdr.mapping=THREE.EquirectangularReflectionMapping;scene.environment=pmrem.fromEquirectangular(hdr).texture;scene.environmentIntensity=.35;hdr.dispose();});
 const camera = new THREE.PerspectiveCamera(mobile?60:45, innerWidth/innerHeight, 0.1, 260);
 
 // post: MSAA -> bloom -> grain/vignette -> output
@@ -173,11 +175,12 @@ floorTex.repeat.set(2.2,8);
 const floorTop = new THREE.Mesh(new THREE.PlaneGeometry(Wd,L), new THREE.MeshStandardMaterial({map:floorTex,transparent:true,opacity:.8,roughness:.2,metalness:.1}));
 floorTop.rotation.x=-Math.PI/2; floorTop.position.set(0,.005,Z0-L/2); floorTop.receiveShadow=true; hall.add(floorTop);
 for(const s of[-1,1]){const t=new THREE.Mesh(new THREE.PlaneGeometry(.04,L-4),new THREE.MeshStandardMaterial({color:0xb8925a,metalness:1,roughness:.25}));t.rotation.x=-Math.PI/2;t.position.set(s*2.2,.014,Z0-L/2-1);hall.add(t);}
-wallTex.repeat.set(10,1);
-const wallMat = new THREE.MeshStandardMaterial({map:wallTex, roughness:.55, metalness:.0});
+const TL=new THREE.TextureLoader();
+function woodMap(f,srgb){const t=TL.load('models/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.center.set(.5,.5);t.rotation=Math.PI/2;t.repeat.set(1.5,10);t.anisotropy=maxAniso;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;}
+const wallMat = new THREE.MeshStandardMaterial({map:woodMap('hardwood2_diffuse.jpg',true),bumpMap:woodMap('hardwood2_bump.jpg'),bumpScale:.02,roughnessMap:woodMap('hardwood2_roughness.jpg'),roughness:.9,color:0x5a4436,envMapIntensity:.25});
 for(const s of [-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(L,14),wallMat);w.rotation.y=-s*Math.PI/2;w.position.set(s*Wd/2,7,Z0-L/2);w.receiveShadow=true;hall.add(w);}
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(Wd,L),new THREE.MeshStandardMaterial({color:0x06050a,roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(0,14,Z0-L/2);hall.add(ceil);
-const pilMat=new THREE.MeshStandardMaterial({map:pedTex,roughness:.22,metalness:.1});
+const pilMat=new THREE.MeshStandardMaterial({map:pedTex,roughness:.3,metalness:.05,envMapIntensity:.25});
 const gold=new THREE.MeshStandardMaterial({color:0xc9a25a,metalness:1,roughness:.25});
 for(let z=Z0-2;z>Z0-L+2;z-=7.2){for(const s of[-1,1]){
   const p=new THREE.Mesh(new THREE.BoxGeometry(.5,14,1.4),pilMat);p.position.set(s*(Wd/2-.25),7,z+3.6);p.castShadow=p.receiveShadow=true;hall.add(p);
@@ -201,7 +204,7 @@ const headBronze=bronze.clone();headBronze.normalMap=headNormal;headBronze.norma
 let headGeo=null;const headSlots=[];
 new GLTFLoader().load('models/LeePerrySmith.glb',gl=>{gl.scene.traverse(o=>{if(o.isMesh&&!headGeo)headGeo=o.geometry;});headSlots.forEach(addHead);});
 function addHead(slot){if(!headGeo){return;}const m=new THREE.Mesh(headGeo,headBronze);m.scale.setScalar(.15);m.castShadow=true;slot.add(m);}
-const ped = new THREE.MeshStandardMaterial({map:pedTex, roughness:.28, metalness:.08});
+const ped = new THREE.MeshStandardMaterial({map:pedTex, roughness:.3, metalness:.05, envMapIntensity:.4});
 const headPts=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI;headPts.push(new THREE.Vector2(Math.sin(t)*.36*(1-.18*Math.cos(t)), -Math.cos(t)*.48));}
 const torsoPts=[];for(let k=0;k<=24;k++){const t=k/24;torsoPts.push(new THREE.Vector2(.2+.52*Math.sin(Math.min(1,t*1.6)*Math.PI/2)*(1-.15*t), .9*(1-t)));}torsoPts.reverse();
 const busts=[];
