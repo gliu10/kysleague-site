@@ -76,6 +76,7 @@
   <div id="wide" class="btn">◂ FULL HALL</div>
 </div>
 <div id="fade"></div>
+<div style="position:fixed;right:10px;bottom:6px;font-size:9px;color:#5c574f;letter-spacing:.05em;pointer-events:none">Head scan: Lee Perry-Smith / Infinite Realities, CC BY 3.0</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -87,6 +88,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // [name, W, L, PF, PA, moves, trades, status, player, clip]
 const M = [
@@ -120,8 +122,8 @@ document.body.prepend(renderer.domElement);
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x040309);
-scene.fog = new THREE.FogExp2(0x06040c, 0.018);
+scene.background = new THREE.Color(0x050505);
+scene.fog = new THREE.FogExp2(0x060605, 0.011);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 scene.environmentIntensity = 0.55;
@@ -150,11 +152,14 @@ function veins(g,w,h,base,n,rgb,a){g.fillStyle=base;g.fillRect(0,0,w,h);
   for(let i=0;i<n;i++){g.strokeStyle=`rgba(${rgb},${a*(.3+Math.random())})`;g.lineWidth=.4+Math.random()*2.2;g.beginPath();
     let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let k=0;k<14;k++){x+=(Math.random()-.5)*w*.18;y+=(Math.random()-.5)*h*.18;g.lineTo(x,y);}g.stroke();}
   const im=g.getImageData(0,0,w,h),d=im.data;for(let i=0;i<d.length;i+=4){const r=(Math.random()-.5)*6;d[i]+=r;d[i+1]+=r;d[i+2]+=r;}g.putImageData(im,0,0);}
-const floorTex = canvasTex(2048,2048,(g,w,h)=>{veins(g,w,h,'#14111c',140,'190,175,225',.06);
-  g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*w/4,0);g.lineTo(i*w/4,h);g.stroke();g.beginPath();g.moveTo(0,i*h/4);g.lineTo(w,i*h/4);g.stroke();}});
+const floorTex = canvasTex(2048,2048,(g,w,h)=>{veins(g,w,h,'#161514',120,'205,200,190',.05);
+  g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=2;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*w/4,0);g.lineTo(i*w/4,h);g.stroke();g.beginPath();g.moveTo(0,i*h/4);g.lineTo(w,i*h/4);g.stroke();}});
 floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;
-const pedTex = canvasTex(1024,1024,(g,w,h)=>veins(g,w,h,'#26222f',70,'210,200,235',.10));
-const wallTex = canvasTex(1024,1024,(g,w,h)=>veins(g,w,h,'#120f19',30,'160,150,190',.035));
+const pedTex = canvasTex(1024,1024,(g,w,h)=>veins(g,w,h,'#0e0e0f',60,'225,222,215',.12));
+const wallTex = canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#1a120c';g.fillRect(0,0,w,h);
+  const n=16,sw=w/n;for(let i=0;i<n;i++){const x=i*sw;const base=22+Math.random()*10;
+    for(let y=0;y<h;y+=2){const v=base+Math.sin(y*.03+i*7)*3+Math.sin(y*.21+i)*1.5+(Math.random()-.5)*3;g.fillStyle=`rgb(${v*1.45|0},${v|0},${v*.62|0})`;g.fillRect(x+2,y,sw-6,2);}
+    g.fillStyle='rgba(0,0,0,.85)';g.fillRect(x+sw-4,0,4,h);g.fillStyle='rgba(255,220,180,.06)';g.fillRect(x+2,0,2,h);}});
 wallTex.wrapS=wallTex.wrapT=THREE.RepeatWrapping;
 const smokeTex = canvasTex(256,256,(g,w,h)=>{for(let i=0;i<26;i++){const x=w/2+(Math.random()-.5)*110,y=h/2+(Math.random()-.5)*110,r=40+Math.random()*70;
   const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.10)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}});
@@ -162,23 +167,23 @@ const smokeTex = canvasTex(256,256,(g,w,h)=>{for(let i=0;i<26;i++){const x=w/2+(
 // ---------- the hall ----------
 const hall = new THREE.Group(); scene.add(hall);
 const L = 64, Wd = 18, Z0 = 8;
-const mirror = new Reflector(new THREE.PlaneGeometry(Wd, L), {textureWidth:innerWidth*DPR*(mobile?.5:.75), textureHeight:innerHeight*DPR*(mobile?.5:.75), color:0x6d6880});
+const mirror = new Reflector(new THREE.PlaneGeometry(Wd, L), {textureWidth:innerWidth*DPR*(mobile?.5:.75), textureHeight:innerHeight*DPR*(mobile?.5:.75), color:0x5a5753});
 mirror.rotation.x=-Math.PI/2; mirror.position.set(0,0,Z0-L/2); hall.add(mirror);
 floorTex.repeat.set(2.2,8);
-const floorTop = new THREE.Mesh(new THREE.PlaneGeometry(Wd,L), new THREE.MeshStandardMaterial({map:floorTex,transparent:true,opacity:.72,roughness:.18,metalness:.15}));
+const floorTop = new THREE.Mesh(new THREE.PlaneGeometry(Wd,L), new THREE.MeshStandardMaterial({map:floorTex,transparent:true,opacity:.8,roughness:.2,metalness:.1}));
 floorTop.rotation.x=-Math.PI/2; floorTop.position.set(0,.005,Z0-L/2); floorTop.receiveShadow=true; hall.add(floorTop);
-const runner=new THREE.Mesh(new THREE.PlaneGeometry(3.2,L-6),new THREE.MeshStandardMaterial({color:0x2a0f4f,roughness:.9}));runner.rotation.x=-Math.PI/2;runner.position.set(0,.012,Z0-L/2-2);runner.receiveShadow=true;hall.add(runner);
-for(const s of[-1,1]){const t=new THREE.Mesh(new THREE.PlaneGeometry(.08,L-6),new THREE.MeshBasicMaterial({color:0xc9a25a}));t.rotation.x=-Math.PI/2;t.position.set(s*1.6,.014,Z0-L/2-2);hall.add(t);}
-wallTex.repeat.set(6,1.2);
-const wallMat = new THREE.MeshStandardMaterial({map:wallTex, roughness:.7, metalness:.05});
+for(const s of[-1,1]){const t=new THREE.Mesh(new THREE.PlaneGeometry(.04,L-4),new THREE.MeshStandardMaterial({color:0xb8925a,metalness:1,roughness:.25}));t.rotation.x=-Math.PI/2;t.position.set(s*2.2,.014,Z0-L/2-1);hall.add(t);}
+wallTex.repeat.set(10,1);
+const wallMat = new THREE.MeshStandardMaterial({map:wallTex, roughness:.55, metalness:.0});
 for(const s of [-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(L,14),wallMat);w.rotation.y=-s*Math.PI/2;w.position.set(s*Wd/2,7,Z0-L/2);w.receiveShadow=true;hall.add(w);}
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(Wd,L),new THREE.MeshStandardMaterial({color:0x06050a,roughness:1}));ceil.rotation.x=Math.PI/2;ceil.position.set(0,14,Z0-L/2);hall.add(ceil);
-const pilMat=new THREE.MeshStandardMaterial({map:pedTex,roughness:.35,metalness:.1});
+const pilMat=new THREE.MeshStandardMaterial({map:pedTex,roughness:.22,metalness:.1});
 const gold=new THREE.MeshStandardMaterial({color:0xc9a25a,metalness:1,roughness:.25});
 for(let z=Z0-2;z>Z0-L+2;z-=7.2){for(const s of[-1,1]){
-  const p=new THREE.Mesh(new RoundedBoxGeometry(.9,14,.9,3,.06),pilMat);p.position.set(s*(Wd/2-.35),7,z+3.6);p.castShadow=p.receiveShadow=true;hall.add(p);
-  const wash=new THREE.SpotLight(0x9b6bff,mobile?8:11,9,.6,.9,1.5);wash.position.set(s*(Wd/2-1.2),.3,z+3.6);wash.target.position.set(s*(Wd/2),8,z+3.6);hall.add(wash,wash.target);}}
-for(const s of[-1,1]){const tr=new THREE.Mesh(new THREE.BoxGeometry(.06,.12,L),gold);tr.position.set(s*(Wd/2-.04),10.5,Z0-L/2);hall.add(tr);}
+  const p=new THREE.Mesh(new THREE.BoxGeometry(.5,14,1.4),pilMat);p.position.set(s*(Wd/2-.25),7,z+3.6);p.castShadow=p.receiveShadow=true;hall.add(p);
+  const wash=new THREE.SpotLight(0xffcf99,mobile?7:10,11,.5,.9,1.5);wash.position.set(s*(Wd/2-.8),13.5,z);wash.target.position.set(s*(Wd/2),0,z);hall.add(wash,wash.target);}}
+for(const s of[-1,1]){const led=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,L),new THREE.MeshBasicMaterial({color:0x8b5cf6}));led.position.set(s*(Wd/2-.05),.08,Z0-L/2);hall.add(led);
+  const tr=new THREE.Mesh(new THREE.BoxGeometry(.04,.06,L),gold);tr.position.set(s*(Wd/2-.04),11.2,Z0-L/2);hall.add(tr);}
 const backWall=new THREE.Mesh(new THREE.PlaneGeometry(Wd,14),wallMat);backWall.position.set(0,7,Z0-L);hall.add(backWall);
 const sign = canvasTex(4096,1024,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';
   g.fillStyle='#c9b7ff';g.font='600 120px Helvetica, Arial';g.fillText('K  Y  S     L  E  A  G  U  E',w/2,250);
@@ -187,10 +192,15 @@ const sign = canvasTex(4096,1024,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='cen
   g.fillStyle='#c9a25a';g.fillRect(w*.3,880,w*.4,8);});
 const signM=new THREE.Mesh(new THREE.PlaneGeometry(Wd*.86,Wd*.86/4),new THREE.MeshBasicMaterial({map:sign,transparent:true,toneMapped:false,color:0xdddddd}));
 signM.position.set(0,8.6,Z0-L+.05);hall.add(signM);
-for(let z=Z0-2;z>Z0-L+4;z-=7.2){const s=new THREE.Mesh(new THREE.BoxGeometry(7,.05,.18),new THREE.MeshBasicMaterial({color:0xb08cff}));s.position.set(0,13.9,z);hall.add(s);}
+for(let z=Z0-2;z>Z0-L+4;z-=7.2){const s=new THREE.Mesh(new THREE.BoxGeometry(5,.04,.1),new THREE.MeshBasicMaterial({color:0xfff1dd}));s.position.set(0,13.9,z);hall.add(s);}
 
 // ---------- busts ----------
-const bronze = new THREE.MeshStandardMaterial({color:0x6e4520, metalness:1, roughness:.42, envMapIntensity:.9});
+const bronze = new THREE.MeshStandardMaterial({color:0x5c3d1f, metalness:1, roughness:.44, envMapIntensity:.9});
+const headNormal=new THREE.TextureLoader().load('models/Infinite-Level_02_Tangent_SmoothUV.jpg');headNormal.flipY=false;
+const headBronze=bronze.clone();headBronze.normalMap=headNormal;headBronze.normalScale.set(1,-1);
+let headGeo=null;const headSlots=[];
+new GLTFLoader().load('models/LeePerrySmith.glb',gl=>{gl.scene.traverse(o=>{if(o.isMesh&&!headGeo)headGeo=o.geometry;});headSlots.forEach(addHead);});
+function addHead(slot){if(!headGeo){return;}const m=new THREE.Mesh(headGeo,headBronze);m.scale.setScalar(.135);m.castShadow=true;slot.add(m);}
 const ped = new THREE.MeshStandardMaterial({map:pedTex, roughness:.28, metalness:.08});
 const headPts=[];for(let i=0;i<=40;i++){const t=i/40*Math.PI;headPts.push(new THREE.Vector2(Math.sin(t)*.36*(1-.18*Math.cos(t)), -Math.cos(t)*.48));}
 const torsoPts=[];for(let k=0;k<=24;k++){const t=k/24;torsoPts.push(new THREE.Vector2(.2+.52*Math.sin(Math.min(1,t*1.6)*Math.PI/2)*(1-.15*t), .9*(1-t)));}torsoPts.reverse();
@@ -210,25 +220,21 @@ function plaqueTex(m){return canvasTex(1400,900,(c,w,h)=>{
 M.forEach((m,i)=>{
   const side = i%2? 1:-1, row = Math.floor(i/2);
   const g=new THREE.Group(); g.position.set(side*5.6, 0, Z0-6 - row*7.2); g.rotation.y = -side*Math.PI/2*0.7;
-  const base=new THREE.Mesh(new RoundedBoxGeometry(1.7,.3,1.7,3,.05),ped);base.position.y=.15;base.castShadow=base.receiveShadow=true;g.add(base);
-  const col=new THREE.Mesh(new RoundedBoxGeometry(1.3,2.1,1.3,4,.05),ped);col.position.y=1.35;col.castShadow=col.receiveShadow=true;g.add(col);
-  const cap=new THREE.Mesh(new RoundedBoxGeometry(1.55,.16,1.55,3,.04),ped);cap.position.y=2.48;cap.castShadow=true;g.add(cap);
-  const ring=new THREE.Mesh(new THREE.BoxGeometry(1.56,.03,1.56),gold);ring.position.y=2.38;g.add(ring);
-  const torso=new THREE.Mesh(new THREE.LatheGeometry(torsoPts,64),bronze);torso.position.y=2.56;torso.scale.set(1.15,1,.55);torso.castShadow=true;g.add(torso);
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.15,.18,.36,32),bronze);neck.position.y=3.54;g.add(neck);
-  const head=new THREE.Mesh(new THREE.LatheGeometry(headPts,64),bronze);head.position.y=4.02;head.scale.set(.82,.9,.98);head.castShadow=true;g.add(head);
-  const jaw=new THREE.Mesh(new THREE.SphereGeometry(.26,40,24),bronze);jaw.position.set(0,3.74,.08);jaw.scale.set(1,.8,1.05);g.add(jaw);
-  const nose=new THREE.Mesh(new THREE.ConeGeometry(.06,.16,16),bronze);nose.rotation.x=Math.PI/2;nose.position.set(0,3.96,.42);g.add(nose);
-  for(const e of[-1,1]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),bronze);ear.position.set(e*.29,3.98,0);ear.scale.set(.5,1,.8);g.add(ear);}
-  const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.12,.72),new THREE.MeshStandardMaterial({map:plaqueTex(m),metalness:.55,roughness:.35}));plate.position.set(0,1.5,.656);g.add(plate);
+  const base=new THREE.Mesh(new RoundedBoxGeometry(1.4,.12,1.4,2,.01),ped);base.position.y=.06;base.castShadow=base.receiveShadow=true;g.add(base);
+  const col=new THREE.Mesh(new RoundedBoxGeometry(1.2,2.1,1.2,2,.015),ped);col.position.y=1.35;col.castShadow=col.receiveShadow=true;g.add(col);
+  const cap=new THREE.Mesh(new RoundedBoxGeometry(1.36,.1,1.36,2,.01),ped);cap.position.y=2.48;cap.castShadow=true;g.add(cap);
+  const ring=new THREE.Mesh(new THREE.BoxGeometry(1.22,.02,1.22),gold);ring.position.y=2.41;g.add(ring);
+  const torso=new THREE.Mesh(new THREE.LatheGeometry(torsoPts,64),bronze);torso.position.y=2.46;torso.scale.set(.92,.82,.46);torso.castShadow=true;g.add(torso);
+  const head=new THREE.Object3D();head.position.y=3.72;g.add(head);headSlots.push(head);addHead(head);
+  const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.64),new THREE.MeshStandardMaterial({map:plaqueTex(m),metalness:.55,roughness:.35}));plate.position.set(0,1.5,.606);g.add(plate);
   const spot=new THREE.SpotLight(0xffe2b0, 34, 11, .3, .55, 1.3);spot.position.set(0,8.5,1.6);spot.target=head;spot.castShadow=i<(mobile?2:6);spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0004;g.add(spot);
   const fill=new THREE.SpotLight(0xffd9a0, 10, 5, .5, .8, 1.5);fill.position.set(0,1.8,2.4);fill.target=plate;g.add(fill);
   const hit=new THREE.Mesh(new THREE.BoxGeometry(1.8,4.8,1.8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=2.4;hit.userData.i=i;g.add(hit);
   hall.add(g); busts.push({g,head,plate,hit,spot,base:34});
 });
-hall.add(new THREE.AmbientLight(0x2a2140, .5));
+hall.add(new THREE.AmbientLight(0x2a2622, .45));
 
-const haze=[];for(let i=0;i<(mobile?26:50);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0xb9a8ff,transparent:true,opacity:.05,depthWrite:false}));
+const haze=[];for(let i=0;i<(mobile?26:50);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0xd8d2c8,transparent:true,opacity:.022,depthWrite:false}));
   s.position.set((Math.random()-.5)*Wd,Math.random()*6+.5,Z0-Math.random()*L);const k=7+Math.random()*9;s.scale.set(k,k,1);s.userData.v=(Math.random()-.5)*.15;hall.add(s);haze.push(s);}
 
 // ---------- the player room ----------
@@ -242,13 +248,13 @@ const screenMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,tone
   fragmentShader:`uniform sampler2D map;uniform float op;varying vec2 vUv;
     void main(){vec4 c=texture2D(map,vUv);vec2 d=abs(vUv-.5)*2.;
       float e=(1.-smoothstep(.66,1.,d.x))*(1.-smoothstep(.6,1.,d.y));
-      gl_FragColor=vec4(c.rgb*.92,e*op);}`});
+      gl_FragColor=vec4(pow(c.rgb,vec3(2.2))*1.25,e*op);}`});
 const screen=new THREE.Mesh(new THREE.PlaneGeometry(22,12.375),screenMat);screen.position.set(0,6.4,-12);room.add(screen);
 const rfloor=new Reflector(new THREE.PlaneGeometry(80,80),{textureWidth:innerWidth*DPR*.5,textureHeight:innerHeight*DPR*.5,color:0x3a3548});rfloor.rotation.x=-Math.PI/2;room.add(rfloor);
 const rtop=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({map:floorTex,color:0x777777,transparent:true,opacity:.85,roughness:.3}));rtop.rotation.x=-Math.PI/2;rtop.position.y=.01;room.add(rtop);
 const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,24,24),new THREE.MeshBasicMaterial({color:0xfff1d6}));lamp.position.set(0,15,-4);room.add(lamp);
 const pool=new THREE.SpotLight(0xffe7c2,120,30,.35,.6,1.2);pool.position.set(0,15,-4);pool.target.position.set(0,0,-4);room.add(pool,pool.target);
-const roomSmoke=[];for(let i=0;i<(mobile?24:44);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0xffffff,transparent:true,opacity:.035,depthWrite:false}));
+const roomSmoke=[];for(let i=0;i<(mobile?24:44);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0xffffff,transparent:true,opacity:.025,depthWrite:false}));
   s.position.set((Math.random()-.5)*30,Math.random()*7,-Math.random()*16);const k=8+Math.random()*10;s.scale.set(k,k,1);s.userData.v=(Math.random()-.5)*.25;room.add(s);roomSmoke.push(s);}
 for(let i=-3;i<=3;i++){const p=new THREE.PointLight(0x7c3aed,6,10);p.position.set(i*4.5,.6,-14);room.add(p);
   const b=new THREE.Mesh(new THREE.SphereGeometry(.08,12,12),new THREE.MeshBasicMaterial({color:0xa970ff}));b.position.copy(p.position);room.add(b);}
@@ -302,7 +308,7 @@ async function enter(){
   const h=bustWorld(i), side=Math.sign(h.x)||1;
   fadeTo(1,800);
   await fly(new THREE.Vector3(h.x+side*1.2,3.6,h.z-.6), new THREE.Vector3(h.x+side*6,3,h.z-5), 900, t=>t*t);
-  hall.visible=false; room.visible=true; scene.fog.density=.016; bloom.strength=.12;
+  hall.visible=false; room.visible=true; scene.fog.density=.006; bloom.strength=.06;
   camP.set(0,2.2,(mobile?34:18)+RZ); camL.set(0,4.5,-12+RZ); shot=null; drag.yaw=drag.pitch=drag.ty=drag.tp=0;
   screenMat.uniforms.op.value=0;
   const m=M[i];
@@ -319,7 +325,7 @@ async function leave(){
   if(mode!=='room')return; mode='moving';
   card.classList.remove('show'); backBtn.classList.remove('show');
   fadeTo(1,600); await new Promise(r=>setTimeout(r,650));
-  video.pause(); room.visible=false; hall.visible=true; scene.fog.density=.018; bloom.strength=.4;
+  video.pause(); room.visible=false; hall.visible=true; scene.fog.density=.011; bloom.strength=.4;
   drag.yaw=drag.pitch=drag.ty=drag.tp=0; shot=null;
   const i=sel; const h=bustWorld(i); camP.set(h.x*.3,4.2,h.z+10); camL.copy(h);
   fadeTo(0,700); mode='lobby';
