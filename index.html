@@ -38,7 +38,7 @@ nav .scroll{display:flex;gap:2px}
 nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
 nav a:hover{background:rgba(255,255,255,.12)}
 .dd{position:relative;display:inline-flex}.dd .car{display:none;margin-left:4px;font-size:12px}.dd .menu{display:none}
-@media(hover:hover) and (min-width:1100px){nav .scroll{overflow:visible}.dd .car{display:inline}.dd .menu{position:absolute;top:100%;left:0;flex-direction:column;min-width:190px;padding:6px;background:var(--turf2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:6}.dd .menu a{white-space:nowrap}.dd:hover .menu,.dd:focus-within .menu{display:flex}}
+@media(hover:hover) and (min-width:1100px){nav .scroll{overflow:visible}.dd .car{display:inline}.dd .menu{position:absolute;top:100%;left:0;flex-direction:column;min-width:190px;padding:6px;background:var(--turf2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:6}.dd .menu a{white-space:nowrap}.dd .menu::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}.dd:hover .menu,.dd:focus-within .menu,.dd.open .menu{display:flex}}
 </style>
 <nav aria-label="Sections">
   <b id="navName">KYS League</b>
@@ -119,6 +119,26 @@ nav a:hover{background:rgba(255,255,255,.12)}
 .toc a:hover{background:rgba(255,255,255,.24)}
 .art .ptab{margin:0 0 18px;font-size:15px}
 .fwrap{max-width:760px;margin:0 auto}
+.guru{display:flex;align-items:center;gap:16px;margin-top:6px}
+.guru h1{margin:0}
+.guru h1 .vf{width:clamp(22px,3vw,30px);height:clamp(22px,3vw,30px);vertical-align:-3px;margin-left:4px}
+@media(max-width:600px){.twa.big{width:48px;height:48px;font-size:13px}.guru{align-items:flex-start}}
+.guru .vf path:first-child{fill:#fff}.guru .vf path:last-child{stroke:#6001d2}
+.guru .psub{margin:4px 0 0}
+.twa.big{width:64px;height:64px;font-size:17px;border:2px solid rgba(255,255,255,.6)}
+.gcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:20px}
+.gcard{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;transition:background .2s,transform .2s}
+.gcard:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
+.gcard b{font-family:Barlow,sans-serif;font-size:18px;line-height:1.2}
+.gk{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--red);border-radius:6px;padding:2px 8px}
+.gd{font-size:14px;line-height:1.4;opacity:.85}
+.gm{font-size:13px;font-weight:700;opacity:.8;margin-top:auto}
+.auth{display:flex;align-items:center;gap:10px;margin:-4px 0 24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.auth b{display:inline-flex;align-items:center;gap:4px;font-size:15px}
+.auth span{display:block;color:var(--mute);font-size:13px}
+.auth .vf{width:16px;height:16px;flex:none}
+.art p{font-size:18px;line-height:1.7}
+.art h3{margin:30px 0 8px}
 .kicker{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:6px;background:var(--red);color:#fff;margin-bottom:12px}
 .tw{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px 12px;box-shadow:0 10px 30px light-dark(#3d0a8a18,#0006);margin:0 0 30px}
 .twh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -194,7 +214,8 @@ nav a:hover{background:rgba(255,255,255,.12)}
 .brk{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr)) minmax(180px,.8fr);gap:40px;min-width:1000px;margin-top:24px}
 .rnd{display:flex;flex-direction:column}
 .tm .qs{margin-left:auto;padding-left:10px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.9}
-.tm.lose{opacity:.5}
+.tm.lose{opacity:.55}
+.tm.lose a,.tm.lose .qs{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#ff7a9c}
 .tm.win{font-weight:800}
 .rnd h3{font-family:Barlow,sans-serif;font-weight:800;font-size:15px;color:#e4d6ff;margin-bottom:12px;height:20px}
 .rnd h3 small{font-weight:600;opacity:.7;margin-left:6px}
@@ -582,15 +603,15 @@ html.plock,html.plock body{overflow:hidden}
   </div>
 </section>
 </div>
-<div id="insider" class="prof" hidden tabindex="-1" role="dialog" aria-label="KYS League Insider">
-<div class="phead"><div class="pin"><a class="pback" id="insback" href="#news">← Back to the league</a><div class="ptitle"><h1>KYS League Insider</h1></div><p class="psub">Stories from around the league</p><p class="toc"><a href="#insider-inches">A game of inches</a><a href="#insider-anthony">Unlucky, bad, or both? Inside Anthony Nimri's 1–13</a><a href="#insider-montana">Fight. Fight. Fight. A heartbreak for the ages</a></p></div></div>
+<div id="insider" class="prof" hidden tabindex="-1" role="dialog" aria-label="KYS League Fantasy Guru">
+<div class="phead"><div class="pin"><a class="pback" id="insback" href="#news">← Back to the league</a><div class="guru"><div class="twa big" aria-hidden="true">KYS</div><div><h1>KYS League Fantasy Guru <svg class="vf" viewBox="0 0 24 24" aria-label="Verified"><path fill="#6001d2" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></h1><p class="psub">@KYSFantasyGuru · Stories, sources and statements from around the league</p></div></div><div class="gcards"><a class="gcard" href="#insider-inches"><span class="gk">Quarterfinals</span><b>A game of inches</b><span class="gd">A football field is 100 yards. Neemah Shahidi's season came down to 3.78 points.</span><span class="gm">Dec 21 · Read →</span></a><a class="gcard" href="#insider-anthony"><span class="gk">Season review</span><b>Unlucky, bad, or both? Inside Anthony Nimri's 1–13</b><span class="gd">The worst season in league history came 0.44 points from being even worse.</span><span class="gm">Dec 14 · Read →</span></a><a class="gcard" href="#insider-montana"><span class="gk">Week 14</span><b>Fight. Fight. Fight. A heartbreak for the ages</b><span class="gd">Montana Wells is eliminated, and his statement, word for word.</span><span class="gm">Dec 13 · Read →</span></a></div></div></div>
 <section class="band story" id="story-inches">
   <div class="wrap"><div class="fwrap">
     <span class="kicker">Quarterfinals · Story</span>
     <article class="art">
       <h2>A game of inches</h2>
       <p class="dek">A football field is 100 yards. Neemah Shahidi's season came down to 3.78 points.</p>
-      <p class="by">KYS League Insider · Dec 21, 2026</p>
+      <div class="auth"><div class="twa" aria-hidden="true">KYS</div><div><b>KYS League Fantasy Guru <svg class="vf" viewBox="0 0 24 24" aria-label="Verified"><path fill="#6001d2" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>@KYSFantasyGuru · Dec 21, 2026 · 4 min read</span></div></div>
       <div class="strip"><div><b>3.78</b><span>Final margin, less than a field goal and an extra point</span></div><div><b>29.30</b><span>DJ Moore, on his bench</span></div><div><b>128.60</b><span>His best possible lineup, before Mahomes even plays</span></div><div><b>8–6</b><span>Regular season, the No. 5 seed</span></div></div>
 
       <p>There are 100 yards on a football field, 17 weeks in a fantasy season and about a thousand decisions in between. Most of them never matter. In the playoffs, one of them always does.</p>
@@ -624,7 +645,7 @@ html.plock,html.plock body{overflow:hidden}
     <article class="art">
       <h2>Unlucky, bad, or both? Inside Anthony Nimri's 1–13</h2>
       <p class="dek">The worst season in KYS League history came 0.44 points from being even worse. We went through all 14 weeks to find out what happened.</p>
-      <p class="by">KYS League Insider · Dec 14, 2026</p>
+      <div class="auth"><div class="twa" aria-hidden="true">KYS</div><div><b>KYS League Fantasy Guru <svg class="vf" viewBox="0 0 24 24" aria-label="Verified"><path fill="#6001d2" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>@KYSFantasyGuru · Dec 14, 2026 · 4 min read</span></div></div>
       <div class="strip"><div><b>1–13</b><span>Final record, last place</span></div><div><b>129.42</b><span>Opponents' average against him, the highest</span></div><div><b>5</b><span>Coulda Won losses, the most</span></div><div><b>0.44</b><span>Points from going 0–14</span></div></div>
 
       <p>Anthony Nimri started 0–11. He didn't crack 110 points until Week 12, and when he finally did, it was 142.70 against Dilbar for the only win of his season. He finishes 1–13 with 1,419.32 points for, last in the league by more than 110.</p>
@@ -664,8 +685,8 @@ html.plock,html.plock body{overflow:hidden}
 <section class="band" id="feature">
   <div class="wrap"><div class="fwrap">
     <span class="kicker">Week 14 · Story</span>
-    <article class="tw" aria-label="KYS League Insider post">
-      <div class="twh"><div class="twa" aria-hidden="true">KYS</div><div class="twn"><b>KYS League Insider <svg viewBox="0 0 24 24" aria-label="Verified"><path fill="#6001d2" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>@KYSInsider</span></div></div>
+    <article class="tw" aria-label="KYS League Fantasy Guru post">
+      <div class="twh"><div class="twa" aria-hidden="true">KYS</div><div class="twn"><b>KYS League Fantasy Guru <svg viewBox="0 0 24 24" aria-label="Verified"><path fill="#6001d2" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>@KYSFantasyGuru</span></div></div>
       <p class="twt"><strong>Sources:</strong> Montana Wells has been eliminated from playoff contention after a 155.84–146.58 loss to Kameron Relvas in Week 14. Wells finishes 6–8. Moments ago, he released the following statement to his fans:</p>
       <div class="note">
         <div class="bar"><span>‹ Notes</span><i>Statement</i></div>
@@ -680,7 +701,7 @@ html.plock,html.plock body{overflow:hidden}
     <article class="art">
       <h2>Fight. Fight. Fight. A heartbreak for the ages</h2>
       <p class="dek">For 13 weeks, Montana Wells waited for his team to show up. The one night it did, it ran into the best game Kameron Relvas has played all year.</p>
-      <p class="by">KYS League Insider · Dec 13, 2026</p>
+      <div class="auth"><div class="twa" aria-hidden="true">KYS</div><div><b>KYS League Fantasy Guru <svg class="vf" viewBox="0 0 24 24" aria-label="Verified"><path fill="#6001d2" d="M12 1.5l2.6 2 3.2-.4 1.2 3 3 1.2-.4 3.2 2 2.6-2 2.6.4 3.2-3 1.2-1.2 3-3.2-.4-2.6 2-2.6-2-3.2.4-1.2-3-3-1.2.4-3.2-2-2.6 2-2.6-.4-3.2 3-1.2 1.2-3 3.2.4z"/><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></b><span>@KYSFantasyGuru · Dec 13, 2026 · 3 min read</span></div></div>
       <div class="strip"><div><b>6–8</b><span>Final record</span></div><div><b>146.58</b><span>Week 14, his 2nd-best score</span></div><div><b>185.06</b><span>Week 4, the league's season high</span></div><div><b>1.26</b><span>His deficit going into Monday night</span></div></div>
 
       <p>The final number will say 6–8. It won't tell you what it took to get there.</p>
@@ -927,15 +948,15 @@ const standings=[ // [name, W, L, points for, role, status]
   ["Sebastian Lantero",6,8,1624.48,"","Eliminated"],["Montana Wells",6,8,1554.76,"","Eliminated"],["Kameron Relvas",3,11,1530.40,"","Eliminated"],["Anthony Nimri",1,13,1419.32,"","Last place"]
 ];
 const news=[
-  {d:"Dec 21",tag:"Insider",h:"A game of inches",p:"Neemah Shahidi's season came down to 3.78 points: DJ Moore's 29.30 on the bench, the running back he talked himself out of, and a quarterback coin flip.",link:"#insider-inches",lt:"Read the story"},
+  {d:"Dec 21",tag:"Fantasy Guru",h:"A game of inches",p:"Neemah Shahidi's season came down to 3.78 points: DJ Moore's 29.30 on the bench, the running back he talked himself out of, and a quarterback coin flip.",link:"#insider-inches",lt:"Read the story"},
   {d:"Dec 21",tag:"Quarterfinals",h:"Gerald and Noah advance; Monday night decides the rest",p:"Gerald beat Neemah 117.08–113.30 and Noah beat Rey 153.68–110.44. Dilbar needs 25.57 from Rashee Rice to beat Lleyton, and Max needs 35.37 from Kenneth Walker III to beat Ali.",link:"#this-week",lt:"Read the quarterfinal recap"},
   {d:"Dec 21",tag:"Awards",h:"The votes are in",p:"Thank you, everyone, for voting. Winners will be revealed at an awards presentation hosted by Gerald and Neemah, in person with a Zoom option. Date TBD.",link:"#awards",lt:"Details"},
   {d:"Dec 16",tag:"Breaking",h:"Bucky Irving retires, and Dilbar loses half his backfield",p:"Two days after Dilbar backed into the No. 8 seed, his RB2 walked away from football. Bucky Irving announced his retirement Wednesday morning at 24, in the middle of the best season of his career. Dilbar still has James Cook III, plus Sean Tucker, the Bucs back most likely to take over Irving's carries. Now he has to beat the No. 1 seed without him.",link:"#this-week",lt:"Read the quarterfinal preview"},
   {d:"Dec 16",tag:"Waivers",h:"Playoff waivers: insurance, defenses and a $3 quarterback",p:"Neemah spent $7 on Anthony Richardson Sr. as Mahomes insurance, dropping Alvin Kamara, and $5 on the Packers defense. Max grabbed the Bengals defense ($4) for the Carolina game and Cade Otton ($3). Dilbar added Baker Mayfield ($3) and cut Kyle Pitts Sr. Ali swapped Mark Andrews for J. Johnson and the Bears defense for the Commanders. Rey, true to form, did nothing."},
   {d:"Dec 14",tag:"Playoffs",h:"The bracket is set",p:"Three managers finished 10–4 and four finished 8–6, and points for sorted out every one of them. Lleyton is the No. 1 seed, Max No. 2 and Rey No. 3. Quarterfinals: Lleyton vs. Dilbar, Max vs. Ali, Rey vs. Noah and Gerald vs. Neemah.",link:"#this-week",lt:"Read the Week 15 preview"},
   {d:"Dec 14",tag:"Monday night",h:"Lleyton steals the No. 1 seed",p:"Lleyton needed 10.95 points from his four Monday night players to pass Max on points for. He got 40.00, led by Jakobi Meyers' 23.80, and beat Dilbar 155.04–117.54. Gerald's miracle didn't come: Jaylen Warren scored 9.40 of the 19.45 he needed, and Noah won 113.88–103.84."},
-  {d:"Dec 14",tag:"Insider",h:"Unlucky, bad, or both? Inside Anthony Nimri's 1–13",p:"The worst season in league history came 0.44 points from going 0–14. Was it the luck, the lineups or the roster? We went through all 14 weeks.",link:"#insider-anthony",lt:"Read the story"},
-  {d:"Dec 13",tag:"Insider",h:"Fight. Fight. Fight. A heartbreak for the ages",p:"Montana Wells is eliminated after a 155.84–146.58 loss to Kameron, finishing 6–8. Read his statement and the story of his season.",link:"#insider-montana",lt:"Read the story"},
+  {d:"Dec 14",tag:"Fantasy Guru",h:"Unlucky, bad, or both? Inside Anthony Nimri's 1–13",p:"The worst season in league history came 0.44 points from going 0–14. Was it the luck, the lineups or the roster? We went through all 14 weeks.",link:"#insider-anthony",lt:"Read the story"},
+  {d:"Dec 13",tag:"Fantasy Guru",h:"Fight. Fight. Fight. A heartbreak for the ages",p:"Montana Wells is eliminated after a 155.84–146.58 loss to Kameron, finishing 6–8. Read his statement and the story of his season.",link:"#insider-montana",lt:"Read the story"},
   {d:"Dec 13",tag:"Last place",trash:1,h:"Case closed: Anthony finishes last",p:"Anthony's only way out was beating Ali while Kameron lost, which would have forced a best-of-3 series for last place. Ali won 135.20–123.88. Anthony finishes 1–13. No series, no appeal. The punishment is his."},
   {d:"Season",tag:"Trade history",h:"The trade that happened twice",p:"On Sep 29 Dilbar and Ali swapped eight players, including CeeDee Lamb, James Cook and Lamar Jackson. One week later they ran it back: Lamb, Waddle, Dak and Croskey-Merritt went back to Ali, and Cook, Lamar and Rashee Rice went to Dilbar with Achane and Jaylen Wright thrown in."},
   {d:"Dec 8",tag:"Trade",trash:1,h:"Ali goes all in. Kameron goes… somewhere.",p:"Ali loads up for a playoff push, getting Quentin Johnston, Michael Penix, Chuba Hubbard and Jalen Coker from Kameron. Kameron, already eliminated, gets back Travis Kelce, Chase Brown, Cam Ward and Samaje Perine. In a league that turns keeper next year, that's the head-scratcher: Hubbard would have cost Kameron only a 7th-round pick to keep and Coker an 11th, while Brown carries a 2nd-round price tag with Perine breathing down his neck. Trading them away also cost Kameron the franchise-tag rights on both. The saving grace: Cam Ward and Perine were waiver pickups, so they keep at a 15th-round price that only climbs one round a year. A young, hungry Ward on that contract could make Kameron look smart for a long time."},
@@ -1338,6 +1359,7 @@ function render(n){
   $('pjump').addEventListener('change',e=>{location.hash='m-'+e.target.value});
   chart('cs',s=>scoreChart(s,n));chart('cd',s=>diffChart(s,n));chart('cr',s=>rankChart(s,n));chart('ci',s=>iqChart(s,n));
 }
+document.querySelectorAll('.dd').forEach(d=>{let t;d.addEventListener('mouseenter',()=>{clearTimeout(t);d.classList.add('open')});d.addEventListener('mouseleave',()=>{t=setTimeout(()=>d.classList.remove('open'),350)});d.addEventListener('click',()=>d.classList.remove('open'))});
 const wk=$('wkpage'),ins=$('insider');let curH='';
 function statsTab(iq){$('tabAll').setAttribute('aria-selected',String(!iq));$('tabIQ').setAttribute('aria-selected',String(iq));$('statsAll').hidden=iq;$('lineupiq').hidden=!iq}
 $('tabAll').addEventListener('click',()=>{history.replaceState(null,'','#stats');statsTab(false)});
@@ -1616,7 +1638,7 @@ function badges(){
   if(D.boom>=4)b.push([String(D.boom),`${D.boom} boom weeks`,'1+ SD above the league']);
   return `<div class="badges">${b.map(x=>`<div class="badge"><i>${x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}</div>`;
 }
-const STORY={"Neemah Shahidi":{k:'Quarterfinals · Story',h:'A game of inches',href:'#insider-inches',d:'How 3.78 points, a bench and a waiver wire ended his season.'},"Montana Wells":{k:'Week 14 · Story',h:'Fight. Fight. Fight. A heartbreak for the ages',href:'#insider-montana',d:'His statement and the story of his season, from the KYS League Insider.'},"Anthony Nimri":{k:'Season review · Story',h:'Unlucky, bad, or both? Inside Anthony Nimri\'s 1–13',href:'#insider-anthony',d:'Bad luck, bad lineups or a bad roster? The KYS League Insider went through all 14 weeks.'}};
+const STORY={"Neemah Shahidi":{k:'Quarterfinals · Story',h:'A game of inches',href:'#insider-inches',d:'How 3.78 points, a bench and a waiver wire ended his season.'},"Montana Wells":{k:'Week 14 · Story',h:'Fight. Fight. Fight. A heartbreak for the ages',href:'#insider-montana',d:'His statement and the story of his season, from the KYS League Fantasy Guru.'},"Anthony Nimri":{k:'Season review · Story',h:'Unlucky, bad, or both? Inside Anthony Nimri\'s 1–13',href:'#insider-anthony',d:'Bad luck, bad lineups or a bad roster? The KYS League Fantasy Guru went through all 14 weeks.'}};
 const C={
  locker:()=>`${STORY[D.name]?`<div class="fact"><b>${esc(STORY[D.name].k)}</b><a class="op" href="${STORY[D.name].href}">${esc(STORY[D.name].h)} →</a><br>${esc(STORY[D.name].d)}</div>`:''}${D.ast?`<div class="ast"><b>The Asterisk*</b><br>${esc(D.ast)}</div>`:''}<div class="tiles">${D.role?tile('Role',esc(D.role),'Runs the league'):''}${tile('Status',esc(D.status),`${ord(D.seed)} in the standings`)}${tile('Record',`${D.w}–${D.l}`,`Through Week ${WEEKS}`)}${tile('Moves',D.act[0],`${D.act[1]} trade${D.act[1]===1?'':'s'}`)}</div><p class="muted">This is ${esc(D.first)}'s end zone, where the drive starts. Use › to drive up the field one section at a time.</p>`,
  log:()=>`<table><thead><tr><th>Wk</th><th>Opponent</th><th class="num">Score</th><th></th></tr></thead><tbody>${D.g.map(g=>`<tr><td>${g.w}</td><td>${op(g.o)}<br>${tags(g)}</td><td class="num">${f2(g.s)}–${f2(g.os)}</td><td class="${g.won?'w':'l'}">${g.won?'W':'L'}</td></tr>`).join('')}</tbody></table>
