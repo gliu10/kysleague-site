@@ -1623,19 +1623,22 @@ const tile=(a,b,c)=>`<div class="tile"><span>${a}</span><b>${b}</b><small>${c}</
 const op=n=>`<a class="op" href="#m-${slug(n)}">${esc(n)}</a>`;
 const tags=g=>[g.blowW&&'<span class="tg">Blowout</span>',g.blowL&&'<span class="tg bad">Blown out</span>',g.mickey&&'<span class="tg">Mickey Mouse</span>',g.boom&&'<span class="tg">Boom</span>',g.bust&&'<span class="tg bad">Bust</span>'].filter(Boolean).join('');
 function badges(){
-  const b=[],wins=D.g.filter(g=>g.won),big=wins.sort((a,c)=>c.margin-a.margin)[0],pfr=pfOrder.indexOf(D.name)+1,perfect=D.iq.filter(v=>v[1]===100);
-  if(D.status==='Semifinalist')b.push(['✓','Semifinalist',`Won a quarterfinal as the No. ${D.seed} seed`]);else if(/^No\. /.test(D.status))b.push(['✓','In the playoffs',`The No. ${D.seed} seed in the quarterfinals`]);
-  if(pfr===1)b.push(['PF','Points-for leader',`${f2(D.pf)} points, the most in the league`]);
-  if(D.hi.s===topHi)b.push(['HI','Highest score of the season',`${f2(D.hi.s)} in Week ${D.hi.w}`]);
-  if(D.sdRank===1)b.push(['SD','Most consistent',`Lowest standard deviation in the league (${f2(D.sd)})`]);
-  if(D.iqRank===1)b.push(['IQ','Smartest lineups',`First in the league in Lineup IQ (${D.iqAvg.toFixed(1)})`]);
-  if(D.bust===0)b.push(['0','Zero bust weeks','Never finished 1+ SD below the league']);
-  if(perfect.length)b.push(['100',perfect.length>1?`${perfect.length} perfect lineups`:'Perfect lineup',`Lineup IQ 100 in Week${perfect.length>1?'s':''} ${perfect.map(v=>v[0]).join(', ')}`]);
-  if(big)b.push(['W',`Biggest win: ${f2(big.margin)}`,`Week ${big.w} over ${esc(big.o)}`]);
-  if(D.hi.s!==topHi)b.push(['HI',`Season high: ${f2(D.hi.s)}`,`Week ${D.hi.w} vs ${esc(D.hi.o)}`]);
-  if(D.blowW>=2)b.push([String(D.blowW),`${D.blowW} blowout wins`,`Won by ${BLOWOUT}+ points`]);
-  if(D.mickey)b.push(['MM',D.mickey>1?`${D.mickey} Mickey Mouse wins`:'Mickey Mouse win',`Won while scoring ${MICKEY}+ below the league average`]);
-  if(D.boom>=4)b.push([String(D.boom),`${D.boom} boom weeks`,'1+ SD above the league']);
+  const b=[],Y=2026,wins=D.g.filter(g=>g.won),big=wins.sort((a,c)=>c.margin-a.margin)[0],pfr=pfOrder.indexOf(D.name)+1,perfect=D.iq.filter(v=>v[1]>=100);
+  // Accolades: things earned. Counts shown; "all-time" carries the year it happened.
+  if(D.seed===1)b.push(['1','No. 1 seed',`Finished the ${Y} regular season first`]);
+  if(D.seed<=8)b.push(['✓','Made the playoffs',`${Y} · the No. ${D.seed} seed`]);
+  if(D.status==='Semifinalist')b.push(['SF','Semifinalist',`${Y} · won a quarterfinal as the No. ${D.seed} seed`]);
+  if(pfr===1)b.push(['PF','Points-for leader',`${Y} · ${f2(D.pf)} points, the most in the league`]);
+  if(D.sdRank===1)b.push(['SD','Most consistent',`${Y} · lowest standard deviation in the league (${f2(D.sd)})`]);
+  if(D.iqRank===1)b.push(['IQ','Smartest lineups',`First in the league in Lineup IQ (${D.iqAvg.toFixed(1)}) · final ranking after Week 17`]);
+  if(D.bust===0)b.push(['0','Zero bust weeks',`${Y} · never finished 1+ SD below the league`]);
+  if(D.hi.s===topHi)b.push(['HI','Highest score in league history',`${f2(D.hi.s)} · ${Y}, Week ${D.hi.w}`]);
+  else b.push(['HI',`All-time high: ${f2(D.hi.s)}`,`${Y}, Week ${D.hi.w} vs ${esc(D.hi.o)}`]);
+  if(big)b.push(['W',`All-time biggest win: ${f2(big.margin)}`,`${Y}, Week ${big.w} over ${esc(big.o)}`]);
+  if(perfect.length)b.push([String(perfect.length),perfect.length>1?`${perfect.length} perfect lineups`:'1 perfect lineup',`Lineup IQ 100 in Week${perfect.length>1?'s':''} ${perfect.map(v=>v[0]).join(', ')}`]);
+  if(D.boom)b.push([String(D.boom),`${D.boom} boom week${D.boom>1?'s':''}`,'All-time · 1+ SD above the league']);
+  if(D.blowW)b.push([String(D.blowW),`${D.blowW} blowout win${D.blowW>1?'s':''}`,`All-time · won by ${BLOWOUT}+ points`]);
+  if(D.mickey)b.push(['MM',`${D.mickey} Mickey Mouse win${D.mickey>1?'s':''}`,`All-time · won while scoring ${MICKEY}+ below the league average`]);
   return `<div class="badges">${b.map(x=>`<div class="badge"><i>${x[0]}</i><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}</div>`;
 }
 const STORY={"Neemah Shahidi":{k:'Quarterfinals · Story',h:'A game of inches',href:'#insider-inches',d:'How 3.78 points, a bench and a waiver wire ended his season.'},"Montana Wells":{k:'Week 14 · Story',h:'Fight. Fight. Fight. A heartbreak for the ages',href:'#insider-montana',d:'His statement and the story of his season, from the KYS League Fantasy Guru.'},"Anthony Nimri":{k:'Season review · Story',h:'Unlucky, bad, or both? Inside Anthony Nimri\'s 1–13',href:'#insider-anthony',d:'Bad luck, bad lineups or a bad roster? The KYS League Fantasy Guru went through all 14 weeks.'}};
