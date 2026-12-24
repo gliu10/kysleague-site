@@ -398,10 +398,13 @@ nav a:hover{background:rgba(255,255,255,.12)}
       <button role="tab" id="tabIQ" aria-controls="lineupiq" aria-selected="false">Lineup IQ</button>
     </div>
     <div role="tabpanel" id="statsAll" aria-labelledby="tabAll">
-    <p class="lede">Since the league began in 2026, sorted by points for. Tap any manager for their full profile, with averages, consistency, boom and bust weeks and more. League totals: 323 moves and 18 trades.</p>
-    <table class="stack"><thead><tr><th>Manager</th><th class="num">Record</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">Moves</th><th class="num">Trades</th></tr></thead><tbody id="statBody"></tbody></table>
+    <p class="lede">Since the league began in 2026, sorted by points for. Record, points for and points against include playoff games. Tap any manager for their full profile, with averages, consistency, boom and bust weeks and more. League totals: 323 moves and 18 trades.</p>
+    <table class="stack"><thead><tr><th>Manager</th><th class="num">Record</th><th class="num">Playoffs</th><th class="num">Points for</th><th class="num">Points against</th><th class="num">Moves</th><th class="num">Trades</th></tr></thead><tbody id="statBody"></tbody></table>
+    <h3 class="h2hh">All-time playoff stats</h3>
+    <p class="lede">Every manager who has made the playoffs, across every season. Updated after each playoff week.</p>
+    <table class="stack"><thead><tr><th>Manager</th><th class="num">Appearances</th><th class="num">Record</th><th class="num">Avg score</th><th class="num">Best game</th><th class="num">Titles</th><th>Latest run</th></tr></thead><tbody id="poBody"></tbody></table>
     <h3 class="h2hh">Head-to-head grid</h3>
-    <p class="lede">Each row's record against each column. Green is a winning record, pink a losing one.</p>
+    <p class="lede">Each row's record against each column, playoffs included. Green is a winning record, pink a losing one.</p>
     <div class="scroll"><table id="h2h"></table></div>
     </div>
     <div role="tabpanel" id="lineupiq" aria-labelledby="tabIQ" hidden>
@@ -1066,6 +1069,15 @@ const GAMES=[
 [14, "Kameron Relvas", 155.84, "Montana Wells", 146.58],
 [14, "Gerald Liu", 103.84, "Noah Potter", 113.88]
 ];
+// PLAYOFFS: [season, week, round, manager A, A score, manager B, B score]. Rounds: QF, SF, F. Add each playoff game here.
+const PLAYOFFS=[
+[2026,15,"QF","Lleyton Okada Lorenzo",129.04,"Dilbar Dhaliwal",106.18],
+[2026,15,"QF","Gerald Liu",117.08,"Neemah Shahidi",113.30],
+[2026,15,"QF","Max Potter",129.28,"Ali Abukishk",139.84],
+[2026,15,"QF","Rey Avila",110.44,"Noah Potter",163.18],
+];
+const SEASON_DONE={2026:false}; // set true once the championship is final
+
 const slug=n=>n.split(' ')[0].toLowerCase();
 const L=n=>`<a class="ml" href="#m-${slug(n)}">${esc(n)}</a>`;
 const NAMES=[...new Set(GAMES.flatMap(g=>[g[1],g[3]]))];
@@ -1098,6 +1110,13 @@ NAMES.forEach(n=>{
     blowW:g.filter(x=>x.blowW).length,blowL:g.filter(x=>x.blowL).length,mickey:g.filter(x=>x.mickey).length,
     above:g.filter(x=>x.diff>0).length,rank:[]};
 });
+const RN={QF:"Quarterfinals",SF:"Semifinals",F:"Championship"},RI={QF:1,SF:2,F:3};
+const PO={};NAMES.forEach(n=>PO[n]={g:[],w:0,l:0,pf:0,pa:0,seasons:{}});
+PLAYOFFS.forEach(([y,w,rd,a,sa,b,sb])=>{[[a,sa,b,sb],[b,sb,a,sa]].forEach(([n,s1,o,s2])=>{const P=PO[n],won=s1>s2;
+  P.g.push({y,w,rd,s:s1,o,os:s2,won});won?P.w++:P.l++;P.pf+=s1;P.pa+=s2;
+  const S=P.seasons[y]||(P.seasons[y]={best:0,lost:false});if(RI[rd]>=S.best){S.best=RI[rd];S.rd=rd;S.lost=!won;}
+  const r=PROF[n].h2h[o]||(PROF[n].h2h[o]={w:0,l:0,pf:0,pa:0,wk:[]});won?r.w++:r.l++;r.pf+=s1;r.pa+=s2;r.wk.push(rd+' '+y);r.po=(r.po||0)+1;})});
+const poRun=(n,y)=>{const S=PO[n].seasons[y];if(!S)return '';if(S.rd==='F')return S.lost?'Runner-up':'Champion';return S.lost?`Out in the ${RN[S.rd].toLowerCase()}`:(SEASON_DONE[y]?RN[S.rd]:`Alive · ${S.rd==='QF'?'Semifinals':'Championship'}`)};
 for(let w=1;w<=WEEKS;w++){
   NAMES.map(n=>{const g=PROF[n].g.filter(x=>x.w<=w);return{n,wins:g.filter(x=>x.won).length,pf:g.reduce((p,c)=>p+c.s,0)}})
     .sort((a,b)=>b.wins-a.wins||b.pf-a.pf).forEach((r,i)=>PROF[r.n].rank.push(i+1));
@@ -1718,10 +1737,16 @@ window.addEventListener('hashchange',route);route();
 const byPF2=[...NAMES].sort((a,b)=>PROF[b].pf-PROF[a].pf);
 const best=k=>Math.max(...NAMES.map(n=>PROF[n][k]));
 const minSD=Math.min(...NAMES.map(n=>PROF[n].sd));
-$('statBody').innerHTML=byPF2.map((n,i)=>{const P=PROF[n],a=activity[n]||[];
-  return `<tr><td><strong>${L(n)}</strong></td><td class="num">${P.w}-${P.l}</td><td class="num${i===0?' lead':''}">${f2(P.pf)}</td><td class="num">${f2(P.pa)}</td><td class="num${a[0]===maxMoves?' lead':''}">${a[0]??'—'}</td><td class="num${a[1]===maxTrades?' lead':''}">${a[1]??'—'}</td></tr>`}).join('');
+const ALL=n=>({w:PROF[n].w+PO[n].w,l:PROF[n].l+PO[n].l,pf:PROF[n].pf+PO[n].pf,pa:PROF[n].pa+PO[n].pa});
+byPF2.sort((a,b)=>ALL(b).pf-ALL(a).pf);
+$('statBody').innerHTML=byPF2.map((n,i)=>{const P=ALL(n),a=activity[n]||[],q=PO[n];
+  return `<tr><td><strong>${L(n)}</strong></td><td class="num">${P.w}-${P.l}</td><td class="num">${q.g.length?q.w+'-'+q.l:'—'}</td><td class="num${i===0?' lead':''}">${f2(P.pf)}</td><td class="num">${f2(P.pa)}</td><td class="num${a[0]===maxMoves?' lead':''}">${a[0]??'—'}</td><td class="num${a[1]===maxTrades?' lead':''}">${a[1]??'—'}</td></tr>`}).join('');
+{const yrs=[...new Set(PLAYOFFS.map(p=>p[0]))].sort();const last=yrs[yrs.length-1];
+ const pm=NAMES.filter(n=>PO[n].g.length).sort((a,b)=>{const A=PO[a],B=PO[b];const t=x=>Object.values(x.seasons).filter((S,i)=>S.rd==='F'&&!S.lost).length;return t(B)-t(A)||(B.w-B.l)-(A.w-A.l)||B.w-A.w||B.pf/B.g.length-A.pf/A.g.length});
+ $('poBody').innerHTML=pm.map(n=>{const P=PO[n],titles=Object.values(P.seasons).filter(S=>S.rd==='F'&&!S.lost).length,bg=P.g.reduce((a,b)=>b.s>a.s?b:a);
+  return `<tr><td><strong>${L(n)}</strong></td><td class="num">${Object.keys(P.seasons).length}</td><td class="num">${P.w}-${P.l}</td><td class="num">${f2(P.pf/P.g.length)}</td><td class="num">${f2(bg.s)} <small>(${bg.rd} ${bg.y})</small></td><td class="num">${titles||'—'}</td><td>${P.seasons[last]?esc(last+' · '+poRun(n,last)):esc(Object.keys(P.seasons).pop()+' · '+poRun(n,Object.keys(P.seasons).pop()))}</td></tr>`}).join('');}
 const rows=standings.map(r=>r[0]);
-$('h2h').innerHTML=`<thead><tr><th></th>${rows.map(n=>`<th title="${esc(n)}">${esc(n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(n=>`<tr><th>${L(n)}</th>${rows.map(o=>{if(o===n)return '<td class="self"></td>';const r=PROF[n].h2h[o];if(!r)return '<td class="none">–</td>';return `<td class="${r.w>r.l?'up':r.w<r.l?'dn':'ev'}" title="${esc(n)} vs ${esc(o)}: ${r.w}-${r.l}">${r.w}-${r.l}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+$('h2h').innerHTML=`<thead><tr><th></th>${rows.map(n=>`<th title="${esc(n)}">${esc(n.split(' ')[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(n=>`<tr><th>${L(n)}</th>${rows.map(o=>{if(o===n)return '<td class="self"></td>';const r=PROF[n].h2h[o];if(!r)return '<td class="none">–</td>';return `<td class="${r.w>r.l?'up':r.w<r.l?'dn':'ev'}" title="${esc(n)} vs ${esc(o)}: ${r.w}-${r.l}${r.po?' (incl. '+r.po+' playoff)':''}">${r.w}-${r.l}</td>`}).join('')}</tr>`).join('')}</tbody>`;
 }
 
 }
