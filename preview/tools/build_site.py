@@ -12,4 +12,5 @@ R("  if(n){openField(n,zone);document.documentElement.classList.add('plock')}",
     openField(n,zone);document.documentElement.classList.add('plock');
     if(fresh&&!zone&&window.playIntro){const r=standings.find(x=>x[0]===n)||[];const seed=standings.findIndex(x=>x[0]===n)+1;
       window.playIntro(slug(n),n,`${r[1]}–${r[2]} · No. ${seed} seed${r[5]&&!/^No\\. /.test(r[5])?' · '+r[5]:''}`);}}""")
+R("  else{closeField();prof.hidden=true;","  else{closeField();prof.hidden=true;window.hideIntroBg&&window.hideIntroBg();")
 open('preview/site/index.html','w').write(s)
