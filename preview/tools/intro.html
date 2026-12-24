@@ -1,0 +1,19 @@
+<div id="intro" aria-hidden="true"><div class="stage"><div class="beam"></div><div class="scr"><video muted playsinline preload="auto"></video></div><div class="ref"><video muted playsinline preload="auto"></video></div><div class="floor"></div><div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="smoke"><b></b><b></b><b></b><b></b></div></div><div class="vig"></div>
+<button class="skip" type="button">SKIP ▸</button>
+<div class="card"><small>THE HALL OF</small><h1></h1><p></p><div class="ctl"><button class="go" type="button">ENTER PROFILE ▸</button></div></div></div>
+<script>
+(()=>{const CLIP={lleyton:"jamyr_gibbs",max:"joe_burrow",rey:"jamar_chase",gerald:"matthew_golden",neemah:"jaxon_smith_njigba",noah:"parker_washington",ali:"ceedee_lamb",dilbar:"justin_jefferon",sebastian:"cj_stroud",montana:"nico_collins",kameron:"amon_ra_st_brown",anthony:"tet_mcmilan"};
+const el=document.getElementById('intro'),[v1,v2]=el.querySelectorAll('video');let busy=null;
+function finish(){if(!busy)return;busy=null;el.classList.add('out');setTimeout(()=>{el.className='';v1.pause();v2.pause();el.setAttribute('aria-hidden','true')},1150)}
+window.playIntro=(slug,name,line)=>{const c=CLIP[slug];if(!c)return;const me={};busy=me;
+  el.querySelector('h1').textContent=name;el.querySelector('p').textContent=line;
+  v1.src=v2.src='../../clips/'+c+'.mp4';el.setAttribute('aria-hidden','false');
+  el.className='on';requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('play')));
+  setTimeout(()=>{v1.play().catch(()=>{});v2.play().catch(()=>{})},350);
+  v1.ontimeupdate=()=>{if(Math.abs(v2.currentTime-v1.currentTime)>.15)v2.currentTime=v1.currentTime};
+  setTimeout(()=>{if(busy===me)el.classList.add('txt')},1500);
+  v1.onended=()=>{v2.pause();setTimeout(()=>{if(busy===me)finish()},1800)};
+  setTimeout(()=>{if(busy===me)finish()},15000);};
+el.querySelector('.skip').onclick=finish;el.querySelector('.go').onclick=finish;
+addEventListener('keydown',e=>{if(busy&&(e.key==='Escape'||e.key==='Enter')){e.stopImmediatePropagation();finish()}},true);})();
+</script>
