@@ -5,8 +5,8 @@ def R(a,b,c=1):
 s=s.replace('"videos/','"../../videos/')
 s=s.replace('<title>','<meta name="robots" content="noindex">\n<title>',1)
 css=open('preview/tools/intro.css').read()
-R('</head>',css+'\n</head>')
-R('</body>',open('preview/tools/intro.html').read()+'\n</body>')
+R('</head>',css+'\n<script type="importmap">{"imports":{"three":"../vendor/three.module.js","three/addons/":"../vendor/addons/"}}</script>\n</head>')
+R('</body>',open('preview/tools/intro.html').read()+'\n<script type="module" src="intro_hd.js"></script>\n</body>')
 R("  if(n){openField(n,zone);document.documentElement.classList.add('plock')}",
 """  if(n){const fresh=!(prevH&&prevH.startsWith('m-'+slug(n)));
     openField(n,zone);document.documentElement.classList.add('plock');

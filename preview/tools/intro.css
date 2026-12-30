@@ -38,4 +38,11 @@
 #intro.bg .vig{background:radial-gradient(ellipse at 50% 45%,rgba(42,12,92,.1) 30%,rgba(11,7,20,.7) 100%);transition:background 1.4s}
 #intro.bg.field .stage{filter:brightness(.75) saturate(.9)}
 #intro.bg.field .vig{background:radial-gradient(ellipse at 50% 45%,rgba(42,12,92,.15) 30%,rgba(11,7,20,.75) 100%)}
+#intro .hdc{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#intro.hd .scr,#intro.hd .ref{opacity:0}
+#intro.hd .beam,#intro.hd .smoke,#intro.hd .lights,#intro.hd .floor{display:none}
+#intro.hd .stage,#intro.hd.play .stage{animation:none;transform:none}
+#intro.hd .vig{background:none}
+#intro.hd.bg .stage{transform:scale(.94);filter:brightness(.85) blur(1px) saturate(.9)}
+#intro:not(.hd) .hdc{display:none}
 </style>

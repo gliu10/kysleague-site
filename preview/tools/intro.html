@@ -7,13 +7,13 @@ const el=document.getElementById('intro'),[v1,v2]=el.querySelectorAll('video');l
 const LOOK=new URLSearchParams(location.search).get('look')==='field'?'field':'behind';
 function finish(){if(!busy)return;busy=null;
   if(v1.duration&&!v1.ended){v1.pause();v2.pause();try{v1.currentTime=v2.currentTime=Math.max(0,v1.duration-.06)}catch(e){}}
-  el.classList.remove('play','txt','on');el.classList.add('bg');if(LOOK==='field')el.classList.add('field');
+  el.classList.remove('play','txt','on');el.classList.add('bg');window.introHD&&window.introHD.freeze();if(LOOK==='field')el.classList.add('field');
   el.setAttribute('aria-hidden','true');const fp=document.getElementById('fp');fp&&fp.classList.add('posebg',LOOK==='field'?'posefield':'posebehind')}
-window.hideIntroBg=()=>{if(busy)return;el.className='';v1.pause();v2.pause();const fp=document.getElementById('fp');fp&&fp.classList.remove('posebg','posefield','posebehind')};
+window.hideIntroBg=()=>{if(busy)return;el.className='';window.introHD&&window.introHD.stop();v1.pause();v2.pause();const fp=document.getElementById('fp');fp&&fp.classList.remove('posebg','posefield','posebehind')};
 window.playIntro=(slug,name,line)=>{const c=CLIP[slug];if(!c)return;busy=null;window.hideIntroBg();const me={};busy=me;
   el.querySelector('h1').textContent=name;el.querySelector('p').textContent=line;
   v1.src=v2.src='../../clips/'+c+'.mp4';el.setAttribute('aria-hidden','false');
-  el.className='on';requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('play')));
+  el.className='on';window.introHD&&window.introHD.start();requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('play')));
   setTimeout(()=>{v1.play().catch(()=>{});v2.play().catch(()=>{})},350);
   v1.ontimeupdate=()=>{if(Math.abs(v2.currentTime-v1.currentTime)>.15)v2.currentTime=v1.currentTime};
   setTimeout(()=>{if(busy===me)el.classList.add('txt')},1500);
