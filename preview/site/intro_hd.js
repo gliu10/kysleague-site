@@ -11,7 +11,7 @@ const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloo
 const { ShaderPass } = await import('three/addons/postprocessing/ShaderPass.js');
 
 const el = document.getElementById('intro'), stage = el.querySelector('.stage'), video = el.querySelector('.scr video');
-const mobile = matchMedia('(max-width:700px)').matches, DPR = Math.min(devicePixelRatio, mobile ? 1.5 : 2);
+const mobile = matchMedia('(max-width:700px)').matches, DPR = Math.min(devicePixelRatio, mobile ? .85 : 1);   // perf: 1 pixel per screen point (Retina would be 4x the work)
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: /dbg/.test(location.search) });
 renderer.setPixelRatio(DPR); renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -40,13 +40,16 @@ const nrm = canvasTex(N, N, (c, w, h) => { const im = c.createImageData(w, h); f
   let nx = -hx * 2, ny = -hy * 2, l = Math.hypot(nx, ny, 1), i = (y * w + x) * 4; im.data[i] = (nx / l * .5 + .5) * 255; im.data[i + 1] = (ny / l * .5 + .5) * 255; im.data[i + 2] = (1 / l * .5 + .5) * 255; im.data[i + 3] = 255; } c.putImageData(im, 0, 0); }, false);
 const rgh = canvasTex(N, N, (c, w, h) => { const im = c.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = (.15 + .55 * Math.max(0, Hf[i] - .7)) * 255; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; } c.putImageData(im, 0, 0); }, false);
 nrm.repeat.set(10, 10); rgh.repeat.set(10, 10);
-const mirror = new Reflector(new THREE.PlaneGeometry(90, 90), { textureWidth: innerWidth * DPR * .6, textureHeight: innerHeight * DPR * .6, color: 0x55525c });
+const mirror = new Reflector(new THREE.PlaneGeometry(90, 90), { textureWidth: innerWidth * DPR * .5, textureHeight: innerHeight * DPR * .5, color: 0x55525c });
 mirror.rotation.x = -Math.PI / 2; scene.add(mirror);
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshPhysicalMaterial({ color: 0x070609, normalMap: nrm, normalScale: new THREE.Vector2(.35, .35), roughnessMap: rgh, roughness: 1, clearcoat: 1, clearcoatRoughness: .1, transparent: true, opacity: .78 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = .01; scene.add(floor);
 
-// emissive purple floor lights (bloom) + their real light
-for (let i = -3; i <= 3; i++) { const p = new THREE.PointLight(0x7c3aed, 7, 11); p.position.set(i * 4.6, .6, -2); scene.add(p);
+// emissive purple floor lights (bloom). The purple pool on the floor used to be 7 real point lights; now a painted additive glow (same look, no lighting cost)
+const poolMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `varying vec2 vUv;void main(){float d=length(vUv-.5)*2.;float a=exp(-d*d*3.2)*1.1;gl_FragColor=vec4(vec3(.49,.23,.93)*a,1.);}` });
+for (let i = -3; i <= 3; i++) { const p = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), poolMat); p.rotation.x = -Math.PI / 2; p.position.set(i * 4.6, .015, -2); scene.add(p);
   const b = new THREE.Mesh(new THREE.SphereGeometry(.07, 16, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(.66, .44, 1).multiplyScalar(4) })); b.position.set(i * 4.6, .07, -2); scene.add(b); }
 const key = new THREE.SpotLight(0xffe6c4, 160, 40, .32, .7, 1.2); key.position.set(0, 16, -3); key.target.position.set(0, 0, -3); scene.add(key, key.target);
 const lamp = new THREE.Mesh(new THREE.SphereGeometry(.18, 24, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .95, .85).multiplyScalar(6) })); lamp.position.set(0, 16, -3); scene.add(lamp);
@@ -86,7 +89,7 @@ const VS = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*mod
 composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: VS,
   fragmentShader: `uniform sampler2D tDiffuse;varying vec2 vUv;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
     void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;c=aces(max(c,0.)*.85);c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.3);float l=dot(c,vec3(.2126,.7152,.0722));
-    c*=mix(vec3(.92,.95,1.08),vec3(1.06,1.,.9),smoothstep(.08,.6,l));c=mix(vec3(l),c,1.05);float v=smoothstep(1.2,.3,length((vUv-.5)*vec2(1.15,1.)));c*=mix(.6,1.,v);gl_FragColor=vec4(clamp(c,0.,1.),1.);}` }));
+    c*=mix(vec3(.92,.95,1.08),vec3(1.06,1.,.9),smoothstep(.08,.6,l));c=mix(vec3(l),c,1.05);float v=1.-smoothstep(.3,1.2,length((vUv-.5)*vec2(1.15,1.)));c*=mix(.6,1.,v);gl_FragColor=vec4(clamp(c,0.,1.),1.);}` }));
 const mblur = new ShaderPass({ uniforms: { tDiffuse: { value: null }, zoom: { value: 0 } }, vertexShader: VS,
   fragmentShader: `uniform sampler2D tDiffuse;uniform float zoom;varying vec2 vUv;void main(){vec2 v=(vUv-.5)*zoom;vec4 a=vec4(0.);for(int i=0;i<10;i++){float f=float(i)/9.-.5;a+=texture2D(tDiffuse,vUv-v*f);}gl_FragColor=a/10.;}` });
 mblur.enabled = false; composer.addPass(mblur);
@@ -95,8 +98,11 @@ mblur.enabled = false; composer.addPass(mblur);
 const START = new THREE.Vector3(0, 2.4, mobile ? 46 : 30), END = new THREE.Vector3(0, 6.2, mobile ? 26 : 9), LOOK = new THREE.Vector3(0, 6.6, -12);
 let t0 = 0, running = false, frozenFrames = 0, prevZ = START.z, fadeT = 0;
 const ease = x => 1 - Math.pow(1 - x, 4);
+let lastF = 0;
 function frame(now) {
   if (!running) return;
+  if (now - lastF < 14) { requestAnimationFrame(frame); return; }   // cap at 60 fps (120 Hz screens would draw twice as often)
+  lastF = now;
   const t = (now - t0) / 1000, k = Math.min(1, t / 6.5), e = ease(k);
   camera.position.lerpVectors(START, END, e); camera.position.x += Math.sin(t * .4) * .08; camera.position.y += Math.sin(t * .3) * .05; camera.lookAt(LOOK);
   const dz = prevZ - camera.position.z; prevZ = camera.position.z; mblur.enabled = dz > .02; mblur.uniforms.zoom.value = Math.min(.05, dz * .25);
@@ -109,7 +115,7 @@ function frame(now) {
 }
 window.introHD = {
   start() { el.classList.add('hd'); t0 = performance.now(); prevZ = START.z; frozenFrames = 0; if (!running) { running = true; requestAnimationFrame(frame); } },
-  freeze() { mblur.enabled = false; frozenFrames = 90; if (!running) { running = true; requestAnimationFrame(frame); } },
+  freeze() { mblur.enabled = false; frozenFrames = 30; if (!running) { running = true; requestAnimationFrame(frame); } },
   stop() { running = false; }
 };
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); });

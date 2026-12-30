@@ -44,6 +44,9 @@
         letter-spacing:.2em;font-size:12px;background:rgba(0,0,0,.4);opacity:0;transition:opacity .5s;pointer-events:none}
   .btn.show{opacity:1;pointer-events:auto}
   #fade{position:fixed;inset:0;background:#000;opacity:1;transition:opacity .9s;pointer-events:none}
+  #q{position:fixed;right:10px;bottom:22px;font-size:10px;letter-spacing:.14em;color:#8f86a8;background:rgba(0,0,0,.45);border:1px solid rgba(201,183,255,.22);padding:5px 9px;cursor:pointer;z-index:5}
+  #q:hover{color:#fff}
+  #q i{font-style:normal;color:#5f5878;margin-left:6px}
   #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;letter-spacing:.4em;font-size:12px;color:#9c90bf}
   @media (max-width:700px){
     #menu{top:auto;bottom:3vh;transform:none;left:0;right:0;display:flex;overflow-x:auto;padding:0 12px;gap:6px}
@@ -76,6 +79,7 @@
   <div id="wide" class="btn">◂ FULL HALL</div>
 </div>
 <div id="fade"></div>
+<div id="q" title="Graphics quality. Click to change. Auto lowers the resolution if frames drop."></div>
 <div style="position:fixed;right:10px;bottom:6px;font-size:9px;color:#5c574f;letter-spacing:.05em;pointer-events:none">Head scan: Lee Perry-Smith / Infinite Realities, CC BY 3.0</div>
 
 <script type="module">
@@ -111,14 +115,27 @@ const f2=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDig
 
 // ---------- renderer ----------
 const mobile = matchMedia('(max-width:700px)').matches;
-const DPR = Math.min(devicePixelRatio, mobile?1.75:2);
-const renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:'high-performance'});
+// ---------- graphics quality (performance) ----------
+// scale = max render resolution (1 = one pixel per screen point; Retina screens would otherwise draw 4x the pixels)
+const TIERS={
+  ultra: {scale:1.5, msaa:4, ao:true,  shadows:true,  mirror:.6, dust:1},
+  high:  {scale:1.0, msaa:4, ao:true,  shadows:true,  mirror:.5, dust:1},
+  medium:{scale:.85, msaa:2, ao:false, shadows:true,  mirror:.4, dust:.6},
+  low:   {scale:.7,  msaa:0, ao:false, shadows:false, mirror:.33,dust:.4}};
+const ORDER=['low','medium','high','ultra'];
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const urlQ=new URLSearchParams(location.search).get('q');
+let qName=TIERS[urlQ]?urlQ:(TIERS[store.get('kysq')]?store.get('kysq'):(mobile?'low':'high'));
+const GQ=TIERS[qName];
+const DPR = Math.min(devicePixelRatio, GQ.scale);
+let renderScale = DPR;                         // dynamic resolution moves this between DPR*.6 and DPR
+const renderer = new THREE.WebGLRenderer({antialias:false, powerPreference:'high-performance', preserveDrawingBuffer:/dbg/.test(location.search)});
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = GQ.shadows;
 renderer.shadowMap.type = THREE.VSMShadowMap;           // soft, blurred shadows
 renderer.shadowMap.autoUpdate = false;                  // the hall never moves: bake shadows once
 document.body.prepend(renderer.domElement);
@@ -137,20 +154,26 @@ const camera = new THREE.PerspectiveCamera(mobile?60:42, innerWidth/innerHeight,
 
 // ---------- post-processing ----------
 // MSAA -> ground-truth ambient occlusion -> HDR bloom (emissive only) -> ACES tonemap -> color grade -> motion blur
-const rt = new THREE.WebGLRenderTarget(innerWidth*DPR, innerHeight*DPR, {type:THREE.HalfFloatType, samples: mobile?2:4});
+const rt = new THREE.WebGLRenderTarget(innerWidth*DPR, innerHeight*DPR, {type:THREE.HalfFloatType, samples: GQ.msaa});
 const composer = new EffectComposer(renderer, rt);
 composer.setPixelRatio(DPR);
 composer.addPass(new RenderPass(scene, camera));
 const fx = new THREE.Group(), fxRoom = new THREE.Group(); // light beams + dust: excluded from the AO pass
 let gtao=null;
-if(!mobile){
-  gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
+if(GQ.ao && !mobile){
+  gtao = new GTAOPass(scene, camera, innerWidth/2, innerHeight/2);
   gtao.output = GTAOPass.OUTPUT.Default;
   gtao.blendIntensity = 0.9;
   gtao.updateGtaoMaterial({radius:0.6, distanceExponent:1.6, thickness:1.2, scale:1.0, samples:16});
   gtao.updatePdMaterial({lumaPhi:10, depthPhi:2, normalPhi:3, radius:6, rings:2, samples:16});
-  const r=gtao.render.bind(gtao);
-  gtao.render=(...a)=>{const v=fx.visible,w=fxRoom.visible;fx.visible=fxRoom.visible=false;r(...a);fx.visible=v;fxRoom.visible=w;};
+  const r=gtao.render.bind(gtao), sz=gtao.setSize.bind(gtao);
+  gtao.setSize=(w,h)=>{sz(Math.max(2,w>>1),Math.max(2,h>>1));gtao.fresh=false;};   // AO at half resolution (it's soft anyway): 4x cheaper
+  gtao.fresh=false;
+  gtao.render=(renderer,wb,rb)=>{
+    if(gtao.fresh && !refresh){                  // camera barely moved: reuse last AO, only blend it in
+      gtao.copyMaterial.uniforms.tDiffuse.value=rb.texture;gtao.copyMaterial.blending=THREE.NoBlending;gtao.renderPass(renderer,gtao.copyMaterial,gtao.renderToScreen?null:wb);
+      gtao.blendMaterial.uniforms.intensity.value=gtao.blendIntensity;gtao.blendMaterial.uniforms.tDiffuse.value=gtao.pdRenderTarget.texture;gtao.renderPass(renderer,gtao.blendMaterial,gtao.renderToScreen?null:wb);return;}
+    const v=fx.visible,w=fxRoom.visible;fx.visible=fxRoom.visible=false;r(renderer,wb,rb);fx.visible=v;fxRoom.visible=w;gtao.fresh=true;};
   composer.addPass(gtao);
 }
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.4, 0.35, 0.98);
@@ -165,7 +188,7 @@ const grade = new ShaderPass({uniforms:{tDiffuse:{value:null},t:{value:0}},verte
       c*=mix(vec3(.93,.96,1.07),vec3(1.06,1.,.9),smoothstep(.08,.65,l)); // split tone: cool shadows, warm highlights
       c=mix(vec3(l),c,1.06);                                         // saturation
       c=c*1.03+vec3(.004,.003,.006);                                 // lift and gain
-      float v=smoothstep(1.25,.35,length((vUv-.5)*vec2(1.15,1.)));c*=mix(.68,1.,v); // vignette
+      float v=(1.-smoothstep(.35,1.25,length((vUv-.5)*vec2(1.15,1.))));c*=mix(.68,1.,v); // vignette
       gl_FragColor=vec4(clamp(c,0.,1.),1.);}`});
 composer.addPass(grade);
 const mblur = new ShaderPass({uniforms:{tDiffuse:{value:null},pan:{value:new THREE.Vector2()},zoom:{value:0}},vertexShader:VS,
@@ -208,7 +231,7 @@ const darkWall=new THREE.MeshStandardMaterial({color:0x0b0a0a,roughness:.95});
 const hall = new THREE.Group(); scene.add(hall); hall.add(fx);
 const L = 64, Wd = 18, Z0 = 8, HT=12;
 // planar reflection under a clear-coated stone floor (normal + roughness maps)
-const mirror = new Reflector(new THREE.PlaneGeometry(Wd, L), {textureWidth:innerWidth*DPR*(mobile?.5:.8), textureHeight:innerHeight*DPR*(mobile?.5:.8), color:0x6a6866});
+const mirror = new Reflector(new THREE.PlaneGeometry(Wd, L), {textureWidth:innerWidth*DPR*GQ.mirror, textureHeight:innerHeight*DPR*GQ.mirror, color:0x6a6866});
 mirror.rotation.x=-Math.PI/2; mirror.position.set(0,0,Z0-L/2); hall.add(mirror);
 const floorMat=new THREE.MeshPhysicalMaterial({map:tex('FloorsCheckerboard_S_Diffuse.jpg',{srgb:true,rep:[1.5,5.33]}),normalMap:tex('FloorsCheckerboard_S_Normal.jpg',{rep:[1.5,5.33]}),
   roughnessMap:tex('roughness_map.jpg',{rep:[2,7]}),roughness:.55,color:0x262424,transparent:true,opacity:.86,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.6});
@@ -246,7 +269,13 @@ const panelMat=new THREE.MeshBasicMaterial({color:new THREE.Color(1,.93,.82).mul
  for(const s of[-1,1])for(let i=0;i<zs;i++){P.set(s*2.2,.008,Z0-1-i*1.6);M4.compose(P,new THREE.Quaternion(),S);im.setMatrixAt(k++,M4);}hall.add(im);}
 for(const s of[-1,1]){const led=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,L),new THREE.MeshBasicMaterial({color:new THREE.Color(.55,.36,1).multiplyScalar(2.4)}));led.position.set(s*(Wd/2-.55),.05,Z0-L/2);hall.add(led);}
 // warm wall grazers
-for(const z of bays)for(const s of[-1,1]){const w=new THREE.SpotLight(0xffcf99,mobile?6:9,12,.55,.9,1.6);w.position.set(s*(Wd/2-.9),HT-.6,z+3.6);w.target.position.set(s*(Wd/2),0,z+3.6);hall.add(w,w.target);}
+// wall washes: used to be 16 real spotlights (every pixel paid for all 16). Now a soft additive glow painted on the slats: looks the same, costs ~nothing.
+{const washMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 vUv;void main(){float y=clamp(vUv.y,0.,1.);float w=(vUv.x-.5)*2./mix(.35,1.,1.-y);float a=exp(-w*w*2.2)*(1.-smoothstep(.86,1.,y))*mix(.25,1.,pow(y,.6))*smoothstep(0.,.25,y);
+    gl_FragColor=vec4(vec3(1.,.78,.52)*a*.16,1.);}`});
+ const geo=new THREE.PlaneGeometry(3.6,HT-.4);
+ for(const z of bays)for(const s of[-1,1]){const m=new THREE.Mesh(geo,washMat);m.position.set(s*(Wd/2-.16),(HT-.4)/2,z+3.6);m.rotation.y=-s*Math.PI/2;fx.add(m);}}
 hall.add(new THREE.HemisphereLight(0x2a2620,0x050505,.4));
 // far-wall sign: emissive lettering so it blooms
 const sign = canvasTex(4096,1024,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';
@@ -298,10 +327,9 @@ M.forEach((m,i)=>{
   const ring=new THREE.Mesh(new THREE.BoxGeometry(1.22,.02,1.22),brass);ring.position.y=2.41;g.add(ring);
   const socle=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,.28,48),stone);socle.position.y=2.6;socle.castShadow=true;g.add(socle);
   const head=new THREE.Object3D();head.position.y=3.2;g.add(head);headSlots.push(head);addHead(head);
-  const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.64),new THREE.MeshPhysicalMaterial({map:plaqueTex(m),metalness:.35,roughness:.6,clearcoat:.3,clearcoatRoughness:.5,envMapIntensity:.4}));plate.position.set(0,1.5,.606);g.add(plate);
+  const ptex=plaqueTex(m);const plate=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.64),new THREE.MeshPhysicalMaterial({map:ptex,emissiveMap:ptex,emissive:0xfff0dc,emissiveIntensity:.22,metalness:.35,roughness:.6,clearcoat:.3,clearcoatRoughness:.5,envMapIntensity:.4}));plate.position.set(0,1.5,.606);g.add(plate);
   const spot=new THREE.SpotLight(0xffe2b0, 42, 12, .3, .6, 1.3);spot.position.set(0,8.6,1.6);spot.target=head;
-  spot.castShadow=true;spot.shadow.mapSize.set(mobile?512:1024,mobile?512:1024);spot.shadow.radius=9;spot.shadow.blurSamples=16;spot.shadow.bias=-.0004;g.add(spot);
-  const fill=new THREE.SpotLight(0xfff0dc, 4, 6, .45, 1, 1.2);fill.position.set(0,4.2,3.2);fill.target=plate;g.add(fill);
+  spot.castShadow=GQ.shadows;spot.shadow.mapSize.set(mobile?512:1024,mobile?512:1024);spot.shadow.radius=9;spot.shadow.blurSamples=16;spot.shadow.bias=-.0004;g.add(spot);
   // volumetric beam from the spotlight down to the bust
   const bm=beamMat();const bh=8.2;const beam=new THREE.Mesh(new THREE.ConeGeometry(Math.tan(.3)*bh*.95,bh,48,1,true),bm);bm.uniforms.h.value=bh;
   const dir=new THREE.Vector3(0,3.2-8.6,-1.6).normalize();beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir);
@@ -324,7 +352,7 @@ function dust(count,box,beamsAt){const pos=new Float32Array(count*3),seed=new Fl
     fragmentShader:`uniform sampler2D map;varying float vA;void main(){float a=texture2D(map,gl_PointCoord).a*vA*.55;gl_FragColor=vec4(vec3(1.,.9,.75)*a,a);}`});
   return new THREE.Points(geo,mat);}
 const beamFeet=busts.map(b=>{const v=new THREE.Vector3();b.head.getWorldPosition(v);return v;});
-const hallDust=dust(mobile?1200:2600,[-Wd/2+1,Wd/2-1,.3,10,Z0-L+2,Z0],beamFeet);fx.add(hallDust);
+const hallDust=dust(Math.round((mobile?1200:2600)*GQ.dust),[-Wd/2+1,Wd/2-1,.3,10,Z0-L+2,Z0],beamFeet);fx.add(hallDust);
 
 // ---------- the player room ----------
 const room=new THREE.Group(); room.visible=false; scene.add(room);
@@ -339,14 +367,14 @@ const screenMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,tone
       float e=(1.-smoothstep(.66,1.,d.x))*(1.-smoothstep(.6,1.,d.y));
       gl_FragColor=vec4(pow(c.rgb,vec3(2.2))*1.25,e*op);}`});
 const screen=new THREE.Mesh(new THREE.PlaneGeometry(22,12.375),screenMat);screen.position.set(0,6.4,-12);room.add(screen);
-const rfloor=new Reflector(new THREE.PlaneGeometry(80,80),{textureWidth:innerWidth*DPR*.5,textureHeight:innerHeight*DPR*.5,color:0x3a3548});rfloor.rotation.x=-Math.PI/2;room.add(rfloor);
+const rfloor=new Reflector(new THREE.PlaneGeometry(80,80),{textureWidth:innerWidth*DPR*GQ.mirror,textureHeight:innerHeight*DPR*GQ.mirror,color:0x3a3548});rfloor.rotation.x=-Math.PI/2;room.add(rfloor);
 const rtop=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshPhysicalMaterial({color:0x0b0b0d,normalMap:stoneNormal,normalScale:new THREE.Vector2(.4,.4),roughness:.35,clearcoat:1,clearcoatRoughness:.15,transparent:true,opacity:.8}));rtop.rotation.x=-Math.PI/2;rtop.position.y=.01;room.add(rtop);
 const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,24,24),new THREE.MeshBasicMaterial({color:0xfff1d6}));lamp.position.set(0,15,-4);room.add(lamp);
 const pool=new THREE.SpotLight(0xffe7c2,120,30,.35,.6,1.2);pool.position.set(0,15,-4);pool.target.position.set(0,0,-4);room.add(pool,pool.target);
 room.add(fxRoom);
 const roomBeam=beamMat();roomBeam.uniforms.h.value=15;roomBeam.uniforms.k.value=1.1;
 {const b=new THREE.Mesh(new THREE.ConeGeometry(5.2,15,64,1,true),roomBeam);b.position.set(0,7.5,-4);fxRoom.add(b);}
-const roomDust=dust(mobile?900:1800,[-12,12,.2,13,-14,8],[new THREE.Vector3(0,0,-4),new THREE.Vector3(1,0,-4),new THREE.Vector3(-1,0,-4)]);fxRoom.add(roomDust);
+const roomDust=dust(Math.round((mobile?900:1800)*GQ.dust),[-12,12,.2,13,-14,8],[new THREE.Vector3(0,0,-4),new THREE.Vector3(1,0,-4),new THREE.Vector3(-1,0,-4)]);fxRoom.add(roomDust);
 const roomSmoke=[];for(let i=0;i<(mobile?24:44);i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex,color:0xffffff,transparent:true,opacity:.025,depthWrite:false}));
   s.position.set((Math.random()-.5)*30,Math.random()*7,-Math.random()*16);const k=8+Math.random()*10;s.scale.set(k,k,1);s.userData.v=(Math.random()-.5)*.25;room.add(s);roomSmoke.push(s);}
 for(let i=-3;i<=3;i++){const p=new THREE.PointLight(0x7c3aed,6,10);p.position.set(i*4.5,.6,-14);room.add(p);
@@ -451,13 +479,46 @@ cv.addEventListener('pointermove',e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.
   if(mode==='lobby'||mode==='plaque'){const i=pick(e);cv.style.cursor=i>=0?'pointer':(mode==='plaque'?'grab':'default');}
   else if(mode==='room')cv.style.cursor=drag.on?'grabbing':'grab';});
 
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);applyScale(renderScale);});
+
+// ---------- performance: frame pacing, smart refresh, dynamic resolution ----------
+let refresh=true, frameNo=0, lastFrame=0, lastInput=0, slowFor=0, fastFor=0, ema=16.7, fps=60, fpsN=0, fpsT=performance.now(), autoDrop=0;
+addEventListener('pointermove',()=>lastInput=performance.now());addEventListener('pointerdown',()=>lastInput=performance.now());
+// mirrors: re-render the reflection at most once per frame, and only when this frame refreshes
+// (three.js would otherwise redraw the whole hall for the mirror again inside the AO pass)
+for(const m of[mirror,rfloor]){const ob=m.onBeforeRender;m.onBeforeRender=function(...a){if(m._f===frameNo||(!refresh&&m._f!==undefined))return;m._f=frameNo;ob.apply(this,a);};}
+function applyScale(sc){
+  renderScale=sc;renderer.setPixelRatio(sc);composer.setPixelRatio(sc);composer.setSize(innerWidth,innerHeight);
+  for(const m of[mirror,rfloor])m.getRenderTarget().setSize(Math.round(innerWidth*sc*GQ.mirror),Math.round(innerHeight*sc*GQ.mirror));
+  for(const d of[hallDust,roomDust])d.material.uniforms.sz.value=(mobile?26:34)*sc;
+  mirror._f=rfloor._f=undefined;if(gtao)gtao.fresh=false;   // resized buffers start empty: redraw them next frame
+}
+const qb=document.getElementById('q');
+const showQ=()=>{qb.innerHTML='GRAPHICS: '+qName.toUpperCase()+(autoDrop?' (AUTO-LOWERED)':'')+'<i>'+fps+' FPS · '+Math.round(renderScale*100)+'% RES</i>';};
+qb.onclick=()=>{const order=['high','medium','low','ultra'];store.set('kysq',order[(order.indexOf(qName)+1)%order.length]);const u=new URL(location.href);u.searchParams.delete('q');location.replace(u.href);};
+showQ();
 
 // ---------- loop ----------
 const tmp2=new THREE.Vector3(),prevPos=new THREE.Vector3(),prevDir=new THREE.Vector3(0,0,-1);
 const clock=new THREE.Clock(), tmp=new THREE.Vector3(), up=new THREE.Vector3(0,1,0), right=new THREE.Vector3();
 function tick(){
-  const now=performance.now(), t=clock.getElapsedTime();
+  requestAnimationFrame(tick);
+  const now=performance.now();
+  // something is moving (camera flight, drag, mouse) -> up to 60 fps; otherwise 30 fps is plenty for drifting dust
+  const active=!!shot||now-lastInput<700||Math.abs(drag.ty-drag.yaw)>.002||Math.abs(drag.tp-drag.pitch)>.002||(room.visible&&now-screenFade<1600);
+  const target=active?1000/60:1000/30;
+  if(now-lastFrame<target-2)return;              // also stops 120 Hz screens from drawing 120 frames a second
+  const dt=now-lastFrame;lastFrame=now;frameNo++;
+  // dynamic resolution: if frames take too long, draw fewer pixels; if there's headroom, draw more
+  if(dt<200){ema+=(Math.min(dt,100)-ema)*.08;
+    if(ema>target*1.3){slowFor++;fastFor=0;}else if(ema<target*1.08){fastFor++;slowFor=0;}else{slowFor=fastFor=0;}
+    if(slowFor>20){slowFor=0;ema=target;
+      if(renderScale>DPR*.62)applyScale(Math.max(DPR*.6,renderScale*.86));
+      else if(gtao&&gtao.enabled){gtao.enabled=false;autoDrop=1;}          // still slow at lowest resolution: drop ambient occlusion
+      else if(hallDust.visible){hallDust.visible=roomDust.visible=false;autoDrop=2;}}
+    if(fastFor>150&&renderScale<DPR){fastFor=0;applyScale(Math.min(DPR,renderScale*1.08));}}
+  fpsN++;if(now-fpsT>1000){fps=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;showQ();}
+  const t=clock.getElapsedTime();
   if(shot){const k=Math.min(1,(now-shot.t0)/shot.dur),e=shot.fn(k);camP.lerpVectors(shot.fp,shot.tp,e);camL.lerpVectors(shot.fl,shot.tl,e);if(k>=1){const r=shot.res;shot=null;r&&r();}}
   drag.yaw+=(drag.ty-drag.yaw)*.08; drag.pitch+=(drag.tp-drag.pitch)*.08;
   const par=(mode==='room'?.15:mode==='plaque'?.12:.45);
@@ -476,9 +537,11 @@ function tick(){
   const pan=new THREE.Vector2(-tmp2.x*.5,-tmp2.y*.5);if(pan.length()>.04)pan.setLength(.04);const zoom=THREE.MathUtils.clamp(dz*.035,-.05,.05);
   const amt=pan.length()+Math.abs(zoom);mblur.enabled=amt>.0012;mblur.uniforms.pan.value.copy(pan).multiplyScalar(.7);mblur.uniforms.zoom.value=zoom;
   prevPos.copy(camera.position);prevDir.copy(fwd);
+  // AO + mirror are expensive: redo them every frame while the camera really moves, every 3rd frame while it just drifts
+  refresh = !!shot || amt>.002 || Math.abs(drag.ty-drag.yaw)>.002 || frameNo%3===0;
   composer.render();
-  requestAnimationFrame(tick);
 }
+if(/dbg/.test(location.search))window.__hd={composer,renderer,gtao,bloom,scene,mirror};
 document.getElementById('load').remove();
 camP.copy(WIDE_P).add(new THREE.Vector3(0,2.5,8)); camL.copy(WIDE_L);
 fadeTo(0,1800);
